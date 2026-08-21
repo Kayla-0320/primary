@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智课 AI 个性化学习工作台 — 全面项目报告</title>
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --border: #e2e8f0;
+    --code-bg: #f1f5f9;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --orange: #ea580c;
+    --orange-light: #fed7aa;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* 顶部导航 */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: var(--ink); color: #fff;
+    display: flex; align-items: center; padding: 0 24px;
+    z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    gap: 16px;
+  }
+  .topbar .logo { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .topbar .stats { font-size: 13px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 侧边目录 */
+  .sidebar {
+    position: fixed; top: 56px; left: 0; bottom: 0; width: 260px;
+    background: var(--card-bg); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 16px 0; z-index: 50;
+  }
+  .sidebar a {
+    display: block; padding: 7px 20px; color: var(--muted);
+    text-decoration: none; font-size: 13px; border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar a:hover { color: var(--accent); background: var(--accent-light); border-left-color: var(--accent); }
+  .sidebar a.sub { padding-left: 36px; font-size: 12px; }
+  /* 主内容 */
+  .main { margin-left: 260px; margin-top: 56px; padding: 40px 48px; max-width: 1100px; }
+  h1 { font-size: 30px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+  h2 {
+    font-size: 24px; font-weight: 700; margin-top: 48px; margin-bottom: 16px;
+    color: var(--ink); border-bottom: 3px solid var(--accent); padding-bottom: 8px;
+  }
+  h3 { font-size: 19px; font-weight: 700; margin-top: 32px; margin-bottom: 12px; color: var(--ink); }
+  h4 { font-size: 16px; font-weight: 600; margin-top: 20px; margin-bottom: 8px; color: var(--accent); }
+  p { margin-bottom: 12px; }
+  ul, ol { margin-bottom: 16px; padding-left: 24px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 20px;
+    background: var(--card-bg); border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  th {
+    background: var(--ink); color: #fff; padding: 10px 14px;
+    text-align: left; font-weight: 600; font-size: 13px;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+    font-family: "Fira Code", "Cascadia Code", Consolas, monospace;
+    font-size: 13px; color: var(--accent);
+  }
+  pre {
+    background: var(--ink); color: #e2e8f0; padding: 20px;
+    border-radius: var(--radius); overflow-x: auto; margin-bottom: 20px;
+    font-family: "Fira Code", "Cascadia Code", Consolas, monospace;
+    font-size: 13px; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-green { border-left: 4px solid var(--green); }
+  .card-purple { border-left: 4px solid var(--purple); }
+  .card-orange { border-left: 4px solid var(--orange); }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600; margin-right: 4px;
+  }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .stat-box .num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-box .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .section-anchor { scroll-margin-top: 70px; }
+  .footer {
+    margin-top: 60px; padding: 24px; text-align: center;
+    color: var(--muted); font-size: 13px; border-top: 1px solid var(--border);
+  }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 20px; }
+    .topbar .stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">智课 AI 学习工作台</div>
+  <div class="stats">271 后端文件 · 335 前端文件 · 56 迁移 · 29 模型 · 1024 语料 · 24167 切片</div>
+</div>
+
+<nav class="sidebar">
+  <a href="#overview">一、项目总览</a>
+  <a href="#stats" class="sub">1.2 项目规模统计</a>
+  <a href="#ports">二、三端口架构</a>
+  <a href="#port-frontend" class="sub">2.1 前端 Web 服务</a>
+  <a href="#port-backend" class="sub">2.2 后端 API 服务</a>
+  <a href="#port-sandbox" class="sub">2.3 代码沙箱微服务</a>
+  <a href="#port-inference" class="sub">2.4 QLoRA 推理服务</a>
+  <a href="#portals">三、三大用户门户</a>
+  <a href="#portal-student" class="sub">3.1 学生端</a>
+  <a href="#portal-ta" class="sub">3.2 助教端</a>
+  <a href="#portal-admin" class="sub">3.3 管理端</a>
+  <a href="#backend">四、后端架构深度剖析</a>
+  <a href="#backend-api" class="sub">4.2 API 路由层</a>
+  <a href="#backend-services" class="sub">4.3 服务层</a>
+  <a href="#backend-models" class="sub">4.4 数据模型</a>
+  <a href="#backend-infra" class="sub">4.5 核心基础设施</a>
+  <a href="#backend-workers" class="sub">4.6 后台任务</a>
+  <a href="#frontend">五、前端架构深度剖析</a>
+  <a href="#frontend-components" class="sub">5.2 组件体系</a>
+  <a href="#frontend-stores" class="sub">5.3 状态管理</a>
+  <a href="#frontend-hooks" class="sub">5.4 自定义 Hooks</a>
+  <a href="#frontend-media" class="sub">5.7 富媒体能力</a>
+  <a href="#features">六、核心功能与优势</a>
+  <a href="#feat-router" class="sub">6.1 混合意图路由</a>
+  <a href="#feat-decouple" class="sub">6.2 AI 能力解耦</a>
+  <a href="#feat-profile" class="sub">6.3 多层动态画像</a>
+  <a href="#feat-resource" class="sub">6.4 多智能体资源生成</a>
+  <a href="#feat-rag" class="sub">6.5 多源 RAG 知识库</a>
+  <a href="#feat-gateway" class="sub">6.6 模型网关中心</a>
+  <a href="#feat-sandbox" class="sub">6.7 代码沙箱</a>
+  <a href="#feat-learning" class="sub">6.8 持续学习</a>
+  <a href="#feat-ta" class="sub">6.9 助教端全流程</a>
+  <a href="#feat-ws" class="sub">6.10 WebSocket 实时通信</a>
+  <a href="#feat-security" class="sub">6.11 安全与治理</a>
+  <a href="#feat-structured" class="sub">6.12 结构化输出防御</a>
+  <a href="#feat-lifecycle" class="sub">6.13 资源全生命周期</a>
+  <a href="#feat-recommend" class="sub">6.14 个性化推荐</a>
+  <a href="#knowledge">七、知识库与课程体系</a>
+  <a href="#deploy">八、部署与运维</a>
+  <a href="#advantages">九、技术优势总结</a>
+  <a href="#loop">十、核心学习闭环</a>
+  <a href="#port-cheatsheet">十一、端口速查表</a>
+</nav>
+
+<div class="main">
+
+<!-- ==================== 一、项目总览 ==================== -->
+<h1 id="overview" class="section-anchor">智课 AI 个性化学习工作台 — 全面项目报告</h1>
+
+<h2 class="section-anchor" id="overview-1">一、项目总览</h2>
+
+<h3>1.1 项目定位</h3>
+<p>智课 AI 个性化学习工作台是一个面向学习场景的 <strong>AI 个性化学习闭环系统</strong>。它不是传统课程内容展示平台，也不是单纯 AI 聊天工具，更不是只围绕文档问答构建的知识库问答系统，而是围绕 <strong>通用学习对话、课程上下文、Chat / Agent 能力、云端 RAG 课程资料问答、学习路径、学情画像、资源生成、资源沉淀和管理端治理</strong> 形成的智能学习闭环。</p>
+
+<p>系统同时支持三类使用场景：</p>
+<ol>
+  <li><strong>指定课程学习场景</strong> — 用户选择课程后，系统围绕课程知识库、学习路径、课程画像和课程资源进行问答、生成与推荐</li>
+  <li><strong>未指定课程的通用学习场景</strong> — 用户不选课程也可像通用 AI 学习助手一样直接提问、规划学习、生成资料</li>
+  <li><strong>临时资料 / 临时任务场景</strong> — 用户围绕一次对话、一个主题或上传材料进行短期学习</li>
+</ol>
+
+<h3 id="stats" class="section-anchor">1.2 项目规模统计</h3>
+
+<div class="stat-grid">
+  <div class="stat-box"><div class="num">271</div><div class="label">后端 Python 源文件</div></div>
+  <div class="stat-box"><div class="num">335</div><div class="label">前端 TS/TSX 源文件</div></div>
+  <div class="stat-box"><div class="num">56</div><div class="label">数据库迁移文件</div></div>
+  <div class="stat-box"><div class="num">29</div><div class="label">ORM 数据模型文件</div></div>
+  <div class="stat-box"><div class="num">21</div><div class="label">后端服务模块</div></div>
+  <div class="stat-box"><div class="num">21</div><div class="label">前端页面模块</div></div>
+  <div class="stat-box"><div class="num">18</div><div class="label">前端组件模块</div></div>
+  <div class="stat-box"><div class="num">24</div><div class="label">设计文档</div></div>
+  <div class="stat-box"><div class="num">13</div><div class="label">后端测试文件</div></div>
+  <div class="stat-box"><div class="num">1024</div><div class="label">知识库语料文件</div></div>
+  <div class="stat-box"><div class="num">24167</div><div class="label">可检索知识切片</div></div>
+  <div class="stat-box"><div class="num">7</div><div class="label">课程主线</div></div>
+</div>
+
+<!-- ==================== 二、三端口架构 ==================== -->
+<h2 id="ports" class="section-anchor">二、三端口架构</h2>
+<p>项目由三个核心服务端口和一套推理服务组成完整的运行时拓扑。</p>
+
+<h3 id="port-frontend" class="section-anchor">2.1 前端 Web 服务（端口 5173）</h3>
+<table>
+  <tr><th style="width:140px;">属性</th><th>详情</th></tr>
+  <tr><td>技术栈</td><td>React 18.3.1 + TypeScript 5.7.2 + Vite 6.0.6 + Tailwind CSS 3.4.17</td></tr>
+  <tr><td>地址</td><td><code>http://localhost:5173</code></td></tr>
+  <tr><td>职责</td><td>用户界面渲染、交互、流式对话、资源画布、思维导图、图表可视化、文档导出</td></tr>
+  <tr><td>代理策略</td><td><code>/api</code>、<code>/health</code>、<code>/ws</code> 请求代理到后端 8001</td></tr>
+  <tr><td>代码分割</td><td>manualChunks 将 react、query、canvas、markdown、pdf 等库独立打包优化加载</td></tr>
+  <tr><td>Mock 机制</td><td>单一环境变量 <code>VITE_USE_MOCKS</code> 控制，URL 参数 <code>?mock=1/0</code> 可临时覆盖</td></tr>
+</table>
+
+<h3 id="port-backend" class="section-anchor">2.2 后端 API 服务（端口 8001）</h3>
+<table>
+  <tr><th style="width:140px;">属性</th><th>详情</th></tr>
+  <tr><td>技术栈</td><td>Python 3.12 + FastAPI 0.115.6 + Uvicorn 0.34.0</td></tr>
+  <tr><td>地址</td><td><code>http://localhost:8001</code>（API 文档：<code>/docs</code>，健康检查：<code>/health</code>）</td></tr>
+  <tr><td>职责</td><td>业务逻辑、API 路由、AI 编排、知识库管理、资源生成调度、认证授权、WebSocket 实时通信</td></tr>
+  <tr><td>启动任务</td><td>模型网关重载监听、模型健康检查调度、资源生成调度器</td></tr>
+  <tr><td>中间件</td><td>CORS、HTTP 请求追踪（X-Trace-Id）、全局异常处理器</td></tr>
+  <tr><td>静态服务</td><td>提供者图标、站点资产挂载</td></tr>
+</table>
+
+<h3 id="port-sandbox" class="section-anchor">2.3 代码沙箱微服务（端口 8003）</h3>
+<table>
+  <tr><th style="width:140px;">属性</th><th>详情</th></tr>
+  <tr><td>技术栈</td><td>Node.js + Express + Pyodide（WASM 沙箱）</td></tr>
+  <tr><td>地址</td><td><code>http://127.0.0.1:8003</code>（健康检查：<code>/health</code>）</td></tr>
+  <tr><td>职责</td><td>安全执行用户提交的 Python 代码，支持在线编程实验</td></tr>
+  <tr><td>端点</td><td><code>POST /execute</code>（执行代码）、<code>GET /health</code>（就绪检查）</td></tr>
+  <tr><td>安全机制</td><td>WASM 沙箱隔离、Worker 线程独立执行、SharedArrayBuffer 超时中断、代码体积限制 64KB、执行超时 9 秒</td></tr>
+</table>
+
+<h3 id="port-inference" class="section-anchor">2.4 QLoRA 推理服务（端口 8002，可选）</h3>
+<table>
+  <tr><th style="width:140px;">属性</th><th>详情</th></tr>
+  <tr><td>技术栈</td><td>Python + PyTorch + bitsandbytes + PEFT</td></tr>
+  <tr><td>基座模型</td><td>Qwen2.5-7B-Instruct（4-bit NF4 量化）</td></tr>
+  <tr><td>LoRA 参数</td><td>r=8, alpha=16, dropout=0.05，覆盖 7 个注意力投影层</td></tr>
+  <tr><td>端点</td><td>OpenAI 兼容的 <code>/v1/chat/completions</code></td></tr>
+  <tr><td>训练数据</td><td>7053 条 Alpaca 格式 QA 对</td></tr>
+  <tr><td>权重大小</td><td>~88MB LoRA 适配器</td></tr>
+</table>
+
+<!-- ==================== 三、三大用户门户 ==================== -->
+<h2 id="portals" class="section-anchor">三、三大用户门户</h2>
+<p>系统面向三类用户角色，每个门户有独立的工作空间和路由守卫。</p>
+
+<h3 id="portal-student" class="section-anchor">3.1 学生端（Student Portal）</h3>
+<p><span class="badge badge-blue">路由守卫</span> AuthGate（验证登录状态）</p>
+<table>
+  <tr><th style="width:180px;">路由</th><th style="width:150px;">页面</th><th>功能定位</th></tr>
+  <tr><td><code>/dashboard</code></td><td>AI 学习工作台</td><td>默认入口，承载普通 Chat、课程资料问答、资源生成、任务卡片和资源画布</td></tr>
+  <tr><td><code>/ai-room</code></td><td>AI 学习室</td><td>与 dashboard 保持一致能力的对话舱</td></tr>
+  <tr><td><code>/learning-path</code></td><td>学习路径</td><td>课程内章节路径、节点掌握度、下一步建议和学习行动</td></tr>
+  <tr><td><code>/calendar</code></td><td>学习日历</td><td>按日期聚合并保存学习节点、复盘、小测、课程资源和公告提醒</td></tr>
+  <tr><td><code>/curriculum</code></td><td>课程体系</td><td>计算机与人工智能分阶段课程地图、GitHub 资料目录、智课模块映射</td></tr>
+  <tr><td><code>/resource-hall</code></td><td>资源大厅</td><td>课程、通用、个人、社区、精选和推荐资源聚合展示</td></tr>
+  <tr><td><code>/resource-workshop</code></td><td>资源工坊</td><td>解析资源任务并打开 ArtifactCanvas</td></tr>
+  <tr><td><code>/assessment</code></td><td>练习评估</td><td>阶段测评答题、自动评分、错题归因、AI 解析</td></tr>
+  <tr><td><code>/assessment/report</code></td><td>测评报告</td><td>答题后详细能力报告</td></tr>
+  <tr><td><code>/learning-profile</code></td><td>学情画像</td><td>全局画像、课程画像、会话画像和多课程对比</td></tr>
+  <tr><td><code>/learning-behavior</code></td><td>学习行为分析</td><td>学习行为数据可视化</td></tr>
+  <tr><td><code>/announcements</code></td><td>公告中心</td><td>系统通知、维护公告、规则变更和功能更新</td></tr>
+  <tr><td><code>/personal-settings</code></td><td>个人设置</td><td>账号资料、课程分配、学习偏好、个人模型覆盖和隐私数据</td></tr>
+  <tr><td><code>/assignments</code></td><td>课程作业</td><td>查看助教布置的作业、在线提交</td></tr>
+  <tr><td><code>/quizzes</code></td><td>随堂测验</td><td>在线作答客观题、即时判分</td></tr>
+  <tr><td><code>/notifications</code></td><td>消息通知</td><td>助教预警、作业与测验提醒收件箱</td></tr>
+  <tr><td><code>/classes</code></td><td>我的班级</td><td>凭邀请码加入班级、查看班内信息</td></tr>
+  <tr><td><code>/sandbox</code></td><td>代码沙箱</td><td>在线 Python 编程实验</td></tr>
+  <tr><td><code>/system-evolution-log</code></td><td>系统演进日志</td><td>创新功能，展示系统自我进化记录</td></tr>
+  <tr><td><code>/onboarding</code></td><td>引导流程</td><td>画像初始化向导（ProfileOnboardingWizard）</td></tr>
+</table>
+
+<h3 id="portal-ta" class="section-anchor">3.2 助教端（TA Portal）</h3>
+<p><span class="badge badge-green">路由守卫</span> TAGate（检查 ta 或 admin 角色），使用独立 TaLayout 布局</p>
+<table>
+  <tr><th style="width:200px;">路由</th><th style="width:120px;">页面</th><th>功能定位</th></tr>
+  <tr><td><code>/ta</code></td><td>助教工作台</td><td>班级统计卡、提交/预警趋势图、待办事项与风险预警列表</td></tr>
+  <tr><td><code>/ta/class-management</code></td><td>班级管理</td><td>班级增删改、邀请码生成与重置、学生增删、名单查看与 CSV 成绩导出</td></tr>
+  <tr><td><code>/ta/grading</code></td><td>批改中心</td><td>作业批改、手动评分、AI 批改、测验创建发布与成绩统计</td></tr>
+  <tr><td><code>/ta/lesson-prep</code></td><td>备课助手</td><td>AI 生成教案、教案编辑与发布</td></tr>
+  <tr><td><code>/ta/diagnosis</code></td><td>学情诊断</td><td>班级对比、薄弱点、雷达图、趋势线图与教学建议</td></tr>
+  <tr><td><code>/ta/resource-review</code></td><td>资源审核</td><td>学生生成资源的待审队列、通过与驳回</td></tr>
+  <tr><td><code>/ta/announcements</code></td><td>公告管理</td><td>公告创建、编辑、置顶、撤回与列表管理</td></tr>
+</table>
+
+<h3 id="portal-admin" class="section-anchor">3.3 管理端（Admin Portal）</h3>
+<p><span class="badge badge-purple">路由守卫</span> AdminGate（检查 admin 角色），嵌套在 WorkspaceLayout 内</p>
+<table>
+  <tr><th style="width:260px;">路由</th><th style="width:120px;">页面</th><th>功能定位</th></tr>
+  <tr><td><code>/admin/knowledge-base</code></td><td>知识大本营</td><td>课程资料上传、解析、向量化、检索测试和引用治理</td></tr>
+  <tr><td><code>/admin/model-gateway</code></td><td>网关中心</td><td>ChatProvider、CloudRagProvider、课程绑定、调用日志、意图路由编辑和健康检测</td></tr>
+  <tr><td><code>/admin/resource-review</code></td><td>资源审核</td><td>审核队列、统计、详情、审核动作和审核日志</td></tr>
+  <tr><td><code>/admin/operations-monitoring</code></td><td>云原生运维舱</td><td>成本、Token、RAG 命中、延迟、资源生成和告警监控</td></tr>
+  <tr><td><code>/admin/course-builder</code></td><td>课程建设台</td><td>课程大纲、章节、知识点、知识元素和课程图谱</td></tr>
+  <tr><td><code>/admin/announcements</code></td><td>公告发布</td><td>管理顶部条、弹窗、Toast、列表公告和公告生命周期</td></tr>
+  <tr><td><code>/admin/interface-settings</code></td><td>界面设置</td><td>管理登录页背景媒体、裁切、亮度、遮罩和回退底色</td></tr>
+  <tr><td><code>/admin/chatdoc-config</code></td><td>ChatDoc 配置</td><td>兼容入口，配置 ChatDoc / 云端 RAG</td></tr>
+  <tr><td><code>/admin/knowledge-base?panel=recycle</code></td><td>回收站</td><td>已删除课程和文档的还原或彻底删除</td></tr>
+</table>
+
+<!-- ==================== 四、后端架构 ==================== -->
+<h2 id="backend" class="section-anchor">四、后端架构深度剖析</h2>
+
+<h3>4.1 分层架构</h3>
+<pre><code>API 路由层 (backend/app/api/v1/routes/)
+    ↓
+服务层 (backend/app/services/)  ← 21 个服务模块
+    ↓
+数据模型层 (backend/app/models/)  ← 29 个 ORM 模型文件
+    ↓
+核心基础设施 (backend/app/core/)  ← 认证、安全、限流、WS、追踪</code></pre>
+
+<h3 id="backend-api" class="section-anchor">4.2 API 路由层（按功能域）</h3>
+<table>
+  <tr><th style="width:140px;">功能域</th><th style="width:200px;">路由模块</th><th>核心端点</th></tr>
+  <tr><td>认证授权</td><td>auth</td><td>登录、会话管理、注册</td></tr>
+  <tr><td>课程管理</td><td>courses, course_context</td><td>课程 CRUD、大纲导入、上下文快照</td></tr>
+  <tr><td>AI 对话</td><td>ai</td><td>课程 AI 房间、意图路由、流式输出</td></tr>
+  <tr><td>对话管理</td><td>conversations</td><td>会话记录、消息、引用追踪</td></tr>
+  <tr><td>学习画像</td><td>learning_profile</td><td>用户跨课程画像、课程内画像</td></tr>
+  <tr><td>资源生成</td><td>resources, resource-tasks</td><td>资源大厅、生成任务队列</td></tr>
+  <tr><td>知识库</td><td>knowledge_base</td><td>文档上传、向量化、切片管理（admin）</td></tr>
+  <tr><td>模型网关</td><td>model_gateway</td><td>供应商管理、健康检查、日志审计（admin）</td></tr>
+  <tr><td>意图路由</td><td>intent_router</td><td>意图定义、规则配置（admin）</td></tr>
+  <tr><td>资源审核</td><td>resource_review</td><td>资源内容审核（admin）</td></tr>
+  <tr><td>助教门户</td><td>ta, ta_student</td><td>班级、作业、测验、评分、告警</td></tr>
+  <tr><td>持续学习</td><td>continuous_learning</td><td>遗忘风险、AI 反馈、进化日志</td></tr>
+  <tr><td>网站设置</td><td>site_settings</td><td>全局配置、公告</td></tr>
+  <tr><td>Webhooks</td><td>webhooks</td><td>ChatDoc 回调等事件处理</td></tr>
+  <tr><td>用户模型覆盖</td><td>user_model_override</td><td>用户级模型提供商覆盖</td></tr>
+  <tr><td>代码沙箱</td><td>sandbox</td><td>Python 代码执行</td></tr>
+</table>
+
+<div class="card card-accent">
+  <h4>WebSocket 路由</h4>
+  <ul>
+    <li><code>/ws/ai/{conversation_id}</code> — 课程 AI 对话实时流，支持流式输出、资源生成进度推送、引导模式</li>
+    <li><code>/ws/resources/{task_id}</code> — 资源生成进度订阅，支持 Redis pub/sub 或数据库轮询降级</li>
+  </ul>
+</div>
+
+<h3 id="backend-services" class="section-anchor">4.3 服务层（21 个模块）</h3>
+<table>
+  <tr><th style="width:180px;">服务模块</th><th style="width:60px;">文件数</th><th>核心职责</th></tr>
+  <tr><td><strong>ai/</strong></td><td>10</td><td>HybridIntentRouter 混合意图路由（规则+语义+LLM Judge）、AiOrchestrator 编排、意图反馈</td></tr>
+  <tr><td><strong>ai/intent/</strong></td><td>8</td><td>意图路由子系统：Registry、规则匹配、语义路由器、LLM 判断、澄清策略、离线评测</td></tr>
+  <tr><td><strong>knowledge/</strong></td><td>25</td><td>本地 PGVector 知识库（BGE 嵌入+BM25 混合检索）、讯飞 ChatDoc 云端集成、文档上传/解析/向量化</td></tr>
+  <tr><td><strong>knowledge/iflytek/</strong></td><td>20</td><td>ChatDoc 全套适配：认证、客户端、文档服务、原生切片同步、检索适配、配额管理、Webhook</td></tr>
+  <tr><td><strong>resource/</strong></td><td>40</td><td>多智能体资源生成全链路：任务调度、Worker、队列、各类生成服务、大厅管理、审核、版本管理</td></tr>
+  <tr><td><strong>model_gateway/</strong></td><td>36</td><td>模型供应商管理、对话调用编排、健康检查、预算控制、调用日志审计、Embedding/Rerank/Vision API</td></tr>
+  <tr><td><strong>agent/</strong></td><td>3</td><td>智能体工作流（1788 行）、引用验证、检索守卫</td></tr>
+  <tr><td><strong>course/</strong></td><td>5</td><td>课程管理、大纲导入、AI 课程生成、上下文</td></tr>
+  <tr><td><strong>learning/</strong></td><td>3</td><td>学习事件、学习路径、学习日程</td></tr>
+  <tr><td><strong>profile/</strong></td><td>—</td><td>用户画像提取和管理</td></tr>
+  <tr><td><strong>assessment/</strong></td><td>2</td><td>评估评分（621 行）、学习报告（511 行）</td></tr>
+  <tr><td><strong>continuous_learning/</strong></td><td>3</td><td>遗忘曲线（171 行）、错误收集（227 行）、反思器（239 行）</td></tr>
+  <tr><td><strong>conversation/</strong></td><td>1</td><td>对话存储</td></tr>
+  <tr><td><strong>auth/</strong></td><td>1</td><td>认证服务</td></tr>
+  <tr><td><strong>metrics/</strong></td><td>1</td><td>指标统计（1309 行）</td></tr>
+  <tr><td><strong>safety/</strong></td><td>—</td><td>内容安全</td></tr>
+  <tr><td><strong>sandbox/</strong></td><td>—</td><td>代码沙箱客户端</td></tr>
+  <tr><td><strong>recommendation/</strong></td><td>—</td><td>个性化推荐</td></tr>
+  <tr><td><strong>onboarding/</strong></td><td>—</td><td>引导流程</td></tr>
+  <tr><td><strong>idempotency/</strong></td><td>1</td><td>幂等性管理</td></tr>
+</table>
+
+<h3 id="backend-models" class="section-anchor">4.4 数据模型（29 个模型文件，覆盖 9 大领域）</h3>
+<table>
+  <tr><th style="width:140px;">领域</th><th>核心模型</th></tr>
+  <tr><td>用户与认证</td><td>User、Role、Session、CourseMembership、UserSetting、UserCurrentCourse</td></tr>
+  <tr><td>课程与知识点</td><td>Course、CourseSection、CourseConcept、ConceptPrerequisite、CourseContextSnapshot</td></tr>
+  <tr><td>对话与消息</td><td>Conversation、Message、MessageCitation、AgentTraceEvent</td></tr>
+  <tr><td>知识库与文档</td><td>Document、DocumentPage、DocumentChunk、ChunkRegion、ChunkDuplicateCandidate、ChunkQualityFeedback、DocumentParseTask</td></tr>
+  <tr><td>资源与生成</td><td>Resource、ResourceVersion、ResourceAsset、ResourceGenerationTask、CommunityResource</td></tr>
+  <tr><td>学习与应用</td><td>UserProfile、CourseProfile、ProfileDimension、ProfileEvidence、LearningPath、PathNode、ConceptMastery、LearningEvent、LearningScheduleItem</td></tr>
+  <tr><td>模型网关</td><td>ModelProvider、ModelProviderHealth、ModelCallLog、UserModelOverride</td></tr>
+  <tr><td>助教门户</td><td>TaClass、TaClassStudent、TaAssignment、TaSubmission、TaQuiz、TaQuizQuestion、TaQuizAttempt、TaGradingRecord、TaLessonPlan、TaAlertRecord、TaAlertAction、TaNotification、TaAnnouncement、TaAiFeedback</td></tr>
+  <tr><td>系统配置</td><td>Announcement、SiteSetting、ErrorPattern、IdempotencyKey、RagIntegration、ChatdocVendorQuota、ChatdocExtractedQA、ChatdocNativeChunkRevision</td></tr>
+</table>
+<div class="card card-green">
+  <h4>模型基类设计</h4>
+  <ul>
+    <li><code>UUIDMixin</code> — 统一 UUID 主键</li>
+    <li><code>TimestampMixin</code> — created_at / updated_at 审计字段</li>
+    <li>使用 <code>pgvector.sqlalchemy.Vector</code> 存储嵌入向量</li>
+  </ul>
+</div>
+
+<h3 id="backend-infra" class="section-anchor">4.5 核心基础设施</h3>
+<table>
+  <tr><th style="width:120px;">模块</th><th style="width:140px;">文件</th><th>职责</th></tr>
+  <tr><td>配置</td><td>config.py</td><td>Pydantic Settings，从 .env 加载，组件级数据库配置，AI/RAG/安全/沙箱/上传全配置项</td></tr>
+  <tr><td>认证授权</td><td>deps.py</td><td>get_current_user、require_admin、require_ta、ensure_course_access</td></tr>
+  <tr><td>安全</td><td>security.py</td><td>Argon2id 密码哈希（兼容旧 SHA256）、Fernet 对称加密、SHA256 去重</td></tr>
+  <tr><td>数据库</td><td>database.py</td><td>SQLAlchemy 引擎和会话工厂、get_db 依赖注入</td></tr>
+  <tr><td>限流</td><td>rate_limit.py</td><td>分钟级聊天限流 + 日级资源生成限流（Redis 实现，支持降级）</td></tr>
+  <tr><td>WebSocket 认证</td><td>ws_auth.py</td><td>查询参数 token 和连接后 auth 帧两种方式</td></tr>
+  <tr><td>WebSocket 工具</td><td>ws_utils.py</td><td>安全 JSON 发送、连接关闭、状态检查</td></tr>
+  <tr><td>请求追踪</td><td>tracing.py</td><td>基于 ContextVar 的请求级追踪 ID 管理</td></tr>
+</table>
+
+<h3 id="backend-workers" class="section-anchor">4.6 后台任务</h3>
+<table>
+  <tr><th style="width:180px;">任务</th><th style="width:240px;">实现位置</th><th>职责</th></tr>
+  <tr><td>模型网关重载监听</td><td>main.py 启动调度</td><td>监听模型网关配置变更</td></tr>
+  <tr><td>模型健康检查调度</td><td>main.py 启动调度</td><td>定期供应商健康检查</td></tr>
+  <tr><td>资源生成调度器</td><td>main.py 启动调度</td><td>资源生成任务调度</td></tr>
+  <tr><td>资源生成 Worker</td><td>services/resource/task_worker.py</td><td>Redis 队列 + 数据库兜底、租约机制防抢占</td></tr>
+  <tr><td>文档解析 Worker</td><td>workers/tasks.py</td><td>异步文档解析</td></tr>
+  <tr><td>资源生成管道</td><td>workers/resource_pipeline.py</td><td>命令行入口启动 Worker</td></tr>
+</table>
+
+<h3>4.7 数据库迁移</h3>
+<p>共 <strong>56</strong> 个 Alembic 迁移文件，从初始 schema 到持续学习，覆盖：初始 schema 与演示数据、向量入库与多模态知识资产、资源生成路径节点、市场嵌入网关、学习事件与画像、切片质量治理、手动向量工作流、生产任务编排、TA 门户集成、持续学习与进化日志。</p>
+
+<!-- ==================== 五、前端架构 ==================== -->
+<h2 id="frontend" class="section-anchor">五、前端架构深度剖析</h2>
+
+<h3>5.1 应用入口</h3>
+<p><code>frontend/src/main.tsx</code> 初始化 React 根组件，集成：</p>
+<ul>
+  <li><strong>QueryClient</strong>（TanStack Query）— 配置离线检测和失败重试策略</li>
+  <li><strong>RouterProvider</strong> — React Router 7 路由管理，使用懒加载</li>
+  <li><strong>ConfirmProvider</strong> — 全局确认对话框上下文</li>
+</ul>
+
+<h3 id="frontend-components" class="section-anchor">5.2 组件体系（18 个模块）</h3>
+<table>
+  <tr><th style="width:160px;">组件模块</th><th>核心组件</th><th>职责</th></tr>
+  <tr><td><strong>shared/</strong></td><td>Card、ConfirmDialog、CourseSwitcher、PageHeader、ProgressBar、MarkdownRenderer</td><td>通用 UI 基础组件</td></tr>
+  <tr><td><strong>navigation/</strong></td><td>GlobalHeader、Sidebar、SidebarPeekLayer、SidebarResizeHandle</td><td>全局导航与侧边栏</td></tr>
+  <tr><td><strong>chat/</strong></td><td>ChatMessageRow、HistoryWorkspacePanel、MarkdownWithMath、Mermaid</td><td>对话相关组件</td></tr>
+  <tr><td><strong>canvas/</strong></td><td>ArtifactCanvas、DocumentPreviewPanel、MindmapPreviewPanel、QuizAssessmentPanel、CodeStreamPreview</td><td>资源画布与多类型预览</td></tr>
+  <tr><td><strong>knowledge/</strong></td><td>ChatDocNativeChunksWorkspace、PdfStudyNavigator、KnowledgeRecycleView、HitTestingPanel（29 文件）</td><td>知识库管理</td></tr>
+  <tr><td><strong>model-gateway/</strong></td><td>IntentRouterPanel、GatewayKnowledgeCredentialsPanel、UsageStatisticsPanel（18 文件）</td><td>模型网关管理</td></tr>
+  <tr><td><strong>resource/</strong></td><td>InspectorPanel、ArtifactInspectorDrawer、ResourceTaskCard</td><td>资源生成与追踪</td></tr>
+  <tr><td><strong>agent/</strong></td><td>AgentTracePanel</td><td>智能体执行追踪可视化</td></tr>
+  <tr><td><strong>onboarding/</strong></td><td>ProfileOnboardingWizard、CardParticleSystem</td><td>引导流程</td></tr>
+  <tr><td><strong>pet/</strong></td><td>CodexPetCompanion</td><td>桌宠伴随式交互</td></tr>
+  <tr><td><strong>citation/ + citation-panel/</strong></td><td>—</td><td>知识引用展示</td></tr>
+  <tr><td><strong>operations/</strong></td><td>—</td><td>运维监控</td></tr>
+  <tr><td><strong>announcements/</strong></td><td>—</td><td>公告展示</td></tr>
+  <tr><td><strong>admin/</strong></td><td>—</td><td>管理端专用组件</td></tr>
+  <tr><td><strong>sandbox/</strong></td><td>—</td><td>代码沙箱</td></tr>
+  <tr><td><strong>resource-card/</strong></td><td>—</td><td>资源卡片</td></tr>
+</table>
+<p><strong>AI 对话组件</strong>（在 app/ 目录）：AiDialogueCabin、AiDialogueConsole、AiDialogueMessageList — 支持流式响应、引文、建议操作</p>
+
+<h3 id="frontend-stores" class="section-anchor">5.3 状态管理（6 个 Zustand Store）</h3>
+<table>
+  <tr><th style="width:240px;">Store</th><th>职责</th></tr>
+  <tr><td>conversation.store.ts</td><td>对话会话状态管理（216 行）</td></tr>
+  <tr><td>course-context.store.ts</td><td>课程上下文状态（107 行）</td></tr>
+  <tr><td>session.store.ts</td><td>用户会话状态（82 行）</td></tr>
+  <tr><td>ui.store.ts</td><td>UI 全局状态（405 行，最大的 store）</td></tr>
+  <tr><td>ta.store.ts</td><td>助教端状态（26 行）</td></tr>
+</table>
+
+<h3 id="frontend-hooks" class="section-anchor">5.4 自定义 Hooks（26 个）</h3>
+<table>
+  <tr><th style="width:240px;">Hook</th><th>职责</th></tr>
+  <tr><td>useChatStream</td><td>聊天流式响应管理（245 行）</td></tr>
+  <tr><td>useOnboardingDialogue</td><td>引导对话流程（440 行，最大的 hook）</td></tr>
+  <tr><td>useConversationSessions</td><td>对话会话管理（280 行）</td></tr>
+  <tr><td>useOnboardingWizard</td><td>引导向导流程（210 行）</td></tr>
+  <tr><td>useResourceTaskStream</td><td>资源任务流（156 行）</td></tr>
+  <tr><td>useArtifactUrlSync</td><td>资源画布 URL 同步（131 行）</td></tr>
+  <tr><td>useChatMessageScroll</td><td>聊天消息滚动（121 行）</td></tr>
+  <tr><td>useCourseData</td><td>课程数据获取（90 行）</td></tr>
+  <tr><td>useChatdocSubmitGuard</td><td>ChatDoc 提交守卫（93 行）</td></tr>
+  <tr><td>useCourseAiContext</td><td>课程 AI 上下文（69 行）</td></tr>
+  <tr><td>useLearningProfile</td><td>学习画像获取（56 行）</td></tr>
+  <tr><td>useBackendFeatures</td><td>后端功能开关检测（41 行）</td></tr>
+  <tr><td>useTypewriterContent</td><td>打字机效果（36 行）</td></tr>
+  <tr><td>useOnlineStatus</td><td>在线状态检测（18 行）</td></tr>
+  <tr><td>useDataMode</td><td>数据模式（Mock/Live）只读（14 行）</td></tr>
+</table>
+
+<h3>5.5 API 层</h3>
+<table>
+  <tr><th style="width:160px;">文件</th><th>职责</th></tr>
+  <tr><td>client.ts</td><td>HTTP 请求客户端，统一 request 函数（认证 token、trace id、超时、错误处理）、ApiRequestError、国际化错误消息、requestBlob 文件下载</td></tr>
+  <tr><td>endpoints.ts</td><td>所有 API 端点封装（<strong>3799 行</strong>），覆盖认证、课程、对话、学习路径、测评、资源、知识库、模型网关、运营、公告等</td></tr>
+  <tr><td>mockAdapter.ts</td><td>Mock 数据适配器，shouldUseMockData 控制</td></tr>
+  <tr><td>ta.ts</td><td>助教端专用 API 封装</td></tr>
+</table>
+
+<h3>5.6 样式体系</h3>
+<p><code>frontend/src/styles/</code> 采用分层架构：</p>
+<ul>
+  <li><strong>1-settings/</strong> — 设计令牌（variables.css，如 <code>--settings-ink</code>、<code>--settings-muted</code>）</li>
+  <li><strong>2-tools/</strong> — 工具函数</li>
+  <li><strong>3-generic/</strong> — 通用样式</li>
+  <li><strong>4-elements/</strong> — 元素样式</li>
+  <li><strong>5-components/</strong> — 组件样式</li>
+  <li><strong>6-utilities/</strong> — 工具类</li>
+</ul>
+
+<h3 id="frontend-media" class="section-anchor">5.7 富媒体能力</h3>
+<table>
+  <tr><th style="width:140px;">能力</th><th style="width:200px;">库</th><th>用途</th></tr>
+  <tr><td>Markdown 渲染</td><td>react-markdown + remark-gfm</td><td>GFM 格式渲染</td></tr>
+  <tr><td>数学公式</td><td>KaTeX</td><td>LaTeX 公式渲染</td></tr>
+  <tr><td>思维导图/流程图</td><td>@xyflow/react (XYFlow) 12.11.2</td><td>交互式节点图</td></tr>
+  <tr><td>图表</td><td>ECharts 5.5.1</td><td>数据可视化</td></tr>
+  <tr><td>动画</td><td>Framer Motion 12.40.0</td><td>过渡动画</td></tr>
+  <tr><td>代码编辑器</td><td>Monaco Editor</td><td>在线代码编辑</td></tr>
+  <tr><td>图表绘制</td><td>Mermaid</td><td>流程图/序列图</td></tr>
+  <tr><td>PDF 预览</td><td>PDF.js 4.10.38</td><td>PDF 文档预览</td></tr>
+  <tr><td>DOCX 导出</td><td>docx 9.7.1</td><td>Word 文档生成</td></tr>
+  <tr><td>PPTX 导出</td><td>PptxGenJS 4.0.1</td><td>PowerPoint 演示文稿生成</td></tr>
+  <tr><td>图标</td><td>Lucide React</td><td>SVG 图标库</td></tr>
+</table>
+
+<!-- ==================== 六、核心功能与优势 ==================== -->
+<h2 id="features" class="section-anchor">六、核心功能与优势</h2>
+
+<h3 id="feat-router" class="section-anchor">6.1 Hybrid Intent Router 混合意图路由</h3>
+<div class="card card-accent">
+  <p><span class="badge badge-blue">优势特点</span> 系统使用 <code>HybridIntentRouter</code> 统一识别普通 Chat、开始学习、学习计划、学习进度查询、课程资料问答和资源生成意图。HTTP 与 WebSocket 共用同一套路由，避免页面实时对话和阻塞接口行为不一致。</p>
+  <h4>路由分层（高 → 低优先级）</h4>
+  <ol>
+    <li>显式 mode / actionType / intentType</li>
+    <li>课程上下文、权限、风险等级等业务规则</li>
+    <li>高精度业务规则</li>
+    <li>上一轮 route / clientContext 短追问上下文</li>
+    <li>Intent Registry + 语义路由 Provider（semantic-router）</li>
+    <li>可选 LLM Judge 结构化判别</li>
+    <li>置信度校准与低置信度澄清</li>
+    <li>默认 Chat</li>
+  </ol>
+  <h4>治理能力</h4>
+  <ul>
+    <li>路由结果写入 <code>intent_route</code> 日志，用户纠错写入 <code>intent_feedback</code> 日志</li>
+    <li>支持离线评测（<code>python backend/scripts/evaluate_intent_router.py</code>）</li>
+    <li>Intent Registry 支持 YAML 编辑 + 管理后台可视化操作</li>
+    <li>后台提供校验、评测、发布、回滚、导入导出和从文件重载</li>
+  </ul>
+</div>
+
+<h3 id="feat-decouple" class="section-anchor">6.2 AI 能力解耦（ChatProvider / CloudRagProvider）</h3>
+<div class="card card-accent">
+  <p><span class="badge badge-blue">优势特点</span> 系统将 AI 能力严格拆分为两类，避免混淆边界：</p>
+  <table>
+    <tr><th style="width:180px;">能力</th><th>职责</th></tr>
+    <tr><td><strong>ChatProvider</strong></td><td>普通学习对话、通用学习问答、智能辅导、学情画像分析、多智能体资源生成</td></tr>
+    <tr><td><strong>CloudRagProvider</strong></td><td>课程文档上传、云端解析/切分/向量化、课程资料问答、课程资料引用、资源生成前的课程依据提取</td></tr>
+  </table>
+  <p><strong>关键边界</strong>：Cloud RAG 只能回答已上传并完成解析、切分、向量化的文档内容，不替代 Chat/Agent 能力，不承担首页普通对话和资源生成的大脑。</p>
+</div>
+
+<h3 id="feat-profile" class="section-anchor">6.3 多层动态学习画像</h3>
+<div class="card card-green">
+  <p><span class="badge badge-green">优势特点</span> 学情画像拆分为四个层级，画像随学随新，但区分作用范围避免无课程对话污染课程画像。</p>
+  <pre><code>用户全局画像 → 专业背景 / 长期目标 / 认知风格 / 学习节奏 / 资源偏好 / 通用能力短板
+课程画像    → 当前掌握度 / 学习节点 / 易错点 / 测评表现 / 补救建议
+会话画像    → 当前主题 / 任务意图 / 临时目标 / 上下文来源
+跨课程画像  → 共性短板 / 前置知识影响 / 跨课程迁移能力</code></pre>
+  <p>每个画像维度都有 <strong>来源、更新时间和置信度</strong>，支持证据可追踪。</p>
+</div>
+
+<h3 id="feat-resource" class="section-anchor">6.4 多智能体资源生成</h3>
+<div class="card card-accent">
+  <p><span class="badge badge-blue">优势特点</span> 通过多智能体协作生成个性化学习资源，支持 10+ 种资源类型。</p>
+  <table>
+    <tr><th style="width:160px;">资源类型</th><th>说明</th></tr>
+    <tr><td>高白话讲义</td><td>通俗易懂的课程讲解</td></tr>
+    <tr><td>专业课程讲解文档</td><td>学术级课程文档</td></tr>
+    <tr><td>知识点思维导图</td><td>可视化知识结构</td></tr>
+    <tr><td>阶段测评题</td><td>自动出题+评分</td></tr>
+    <tr><td>错题补救卡</td><td>个性化错题归因</td></tr>
+    <tr><td>PyTorch / 代码实操案例</td><td>代码实验</td></tr>
+    <tr><td>拓展阅读包</td><td>延伸学习材料</td></tr>
+    <tr><td>PPT 大纲</td><td>演示文稿</td></tr>
+    <tr><td>视频 / 动画脚本</td><td>多媒体脚本</td></tr>
+    <tr><td>实践项目材料</td><td>项目驱动学习</td></tr>
+  </table>
+  <h4>生成全链路</h4>
+  <ul>
+    <li>ResourceTaskCard 任务卡片展示生成状态</li>
+    <li>ArtifactCanvas 支持预览、编辑、保存、提交审核</li>
+    <li>多格式导出：Markdown、DOCX、PPTX、浏览器打印 PDF、思维导图 SVG/PNG</li>
+    <li>Inspector 展示规划→取证→生成→核验→安全→保存的多智能体工作流</li>
+  </ul>
+</div>
+
+<h3 id="feat-rag" class="section-anchor">6.5 多源 RAG 知识库</h3>
+<div class="card card-green">
+  <p><span class="badge badge-green">优势特点</span> 同时支持云端和本地两种 RAG 方案，可配置切换。</p>
+  <table>
+    <tr><th style="width:140px;">方案</th><th>实现</th><th>特点</th></tr>
+    <tr><td><strong>本地 PGVector</strong></td><td>BGE-small-zh-v1.5 嵌入 + BM25 混合检索</td><td>私有化、离线可用、512 维向量</td></tr>
+    <tr><td><strong>云端讯飞 ChatDoc</strong></td><td>讯飞 ChatDoc API</td><td>云端解析/切分/向量化、原生切片同步</td></tr>
+  </table>
+  <p>本地知识库覆盖 <strong>7 条课程主线、1165 份文档、24,167 个可检索切片</strong>：cs-foundations、algorithms、ai-ml、data-system、llm-agents、web-engineering、supplement</p>
+</div>
+
+<h3 id="feat-gateway" class="section-anchor">6.6 模型网关中心</h3>
+<div class="card card-purple">
+  <p><span class="badge badge-purple">优势特点</span> 统一的模型供应商管理、路由、预算控制、健康检查和调用审计。</p>
+  <table>
+    <tr><th style="width:140px;">能力</th><th>实现</th></tr>
+    <tr><td>多供应商支持</td><td>DeepSeek、讯飞、DashScope、Qwen、智谱、Kimi、Moonshot、Ark、豆包、混元、SiliconFlow、FAL 等 12+ 供应商</td></tr>
+    <tr><td>对话调用编排</td><td>重试、回退、流式支持（chat_invocation_service 580 行）</td></tr>
+    <tr><td>健康检查</td><td>定期检查 + 降级策略（health_check_runner 296 行）</td></tr>
+    <tr><td>预算控制</td><td>budget_service 成本预算管理</td></tr>
+    <tr><td>调用审计</td><td>log_repository 调用日志（530 行）+ admin 审计</td></tr>
+    <tr><td>Embedding API</td><td>云端向量获取</td></tr>
+    <tr><td>Rerank API</td><td>重排序</td></tr>
+    <tr><td>Vision API</td><td>视觉理解</td></tr>
+    <tr><td>用户级覆盖</td><td>UserModelOverride 用户个人模型偏好</td></tr>
+    <tr><td>配置热重载</td><td>reload 监听配置变更</td></tr>
+    <tr><td>供应商图标</td><td>provider_icons 175 行图标管理</td></tr>
+    <tr><td>课程绑定</td><td>course_binding_service 课程级模型绑定</td></tr>
+  </table>
+</div>
+
+<h3 id="feat-sandbox" class="section-anchor">6.7 代码沙箱（在线编程实验）</h3>
+<div class="card card-orange">
+  <p><span class="badge badge-orange">优势特点</span> 基于 Pyodide WASM 沙箱的安全 Python 执行环境。</p>
+  <h4>架构</h4>
+  <ul>
+    <li>主进程（server.js）监听 HTTP，管理 Worker 生命周期，处理超时中断</li>
+    <li>Worker 进程（sandbox-worker.js）独立线程加载 Pyodide，执行 Python 代码</li>
+    <li>通信机制：SharedArrayBuffer 跨线程中断信号 + parentPort.postMessage 结果回传</li>
+  </ul>
+  <h4>安全措施</h4>
+  <ul>
+    <li>WASM 沙箱隔离，无法访问宿主文件系统与网络</li>
+    <li>代码体积限制 64KB</li>
+    <li>执行超时 9 秒，死循环可中断</li>
+    <li>输出重定向，线程隔离执行</li>
+    <li>默认仅监听 127.0.0.1</li>
+  </ul>
+</div>
+
+<h3 id="feat-learning" class="section-anchor">6.8 持续学习与遗忘曲线</h3>
+<div class="card card-green">
+  <p><span class="badge badge-green">优势特点</span> 系统具备自我进化能力，不只是一次性学习工具。</p>
+  <table>
+    <tr><th style="width:120px;">模块</th><th style="width:200px;">实现</th><th>职责</th></tr>
+    <tr><td>遗忘曲线</td><td>forgetting_curve.py（171 行）</td><td>基于艾宾浩斯遗忘曲线预测知识遗忘风险</td></tr>
+    <tr><td>错误收集</td><td>error_collector.py（227 行）</td><td>收集学习错误模式</td></tr>
+    <tr><td>反思器</td><td>reflector.py（239 行）</td><td>AI 自我反思与改进建议</td></tr>
+    <tr><td>进化日志</td><td>system-evolution-log 页面</td><td>系统演进记录可视化</td></tr>
+  </table>
+</div>
+
+<h3 id="feat-ta" class="section-anchor">6.9 助教端全流程</h3>
+<div class="card card-green">
+  <p><span class="badge badge-green">优势特点</span> 完整的师生闭环管理，从班级创建到学情诊断。</p>
+  <table>
+    <tr><th style="width:120px;">功能</th><th>实现</th></tr>
+    <tr><td>班级管理</td><td>创建班级自动生成邀请码、学生凭码自助加入、CSV 成绩导出</td></tr>
+    <tr><td>作业批改</td><td>手动评分 + AI 批改双模式</td></tr>
+    <tr><td>测验系统</td><td>在线创建发布客观题、即时判分、成绩统计</td></tr>
+    <tr><td>备课助手</td><td>AI 生成教案、编辑、发布</td></tr>
+    <tr><td>学情诊断</td><td>班级对比、雷达图、趋势线、薄弱点分析、教学建议</td></tr>
+    <tr><td>预警系统</td><td>提交/预警趋势图、风险预警列表、告警行动记录</td></tr>
+    <tr><td>公告管理</td><td>创建、置顶、撤回、列表管理</td></tr>
+    <tr><td>资源审核</td><td>学生生成资源审核队列</td></tr>
+  </table>
+</div>
+
+<h3 id="feat-ws" class="section-anchor">6.10 WebSocket 实时通信</h3>
+<div class="card card-accent">
+  <p><span class="badge badge-blue">优势特点</span> 支持流式对话和资源生成进度实时推送，支持降级。</p>
+  <table>
+    <tr><th style="width:240px;">端点</th><th>职责</th><th>降级策略</th></tr>
+    <tr><td><code>/ws/ai/{conversation_id}</code></td><td>AI 对话流式输出、资源生成进度推送、引导模式</td><td>—</td></tr>
+    <tr><td><code>/ws/resources/{task_id}</code></td><td>资源生成进度订阅</td><td>Redis pub/sub 不可用时降级为数据库轮询</td></tr>
+  </table>
+</div>
+
+<h3 id="feat-security" class="section-anchor">6.11 安全与治理</h3>
+<div class="card card-orange">
+  <p><span class="badge badge-orange">优势特点</span> 多层次安全防护体系。</p>
+  <table>
+    <tr><th style="width:140px;">安全措施</th><th>实现</th></tr>
+    <tr><td>密码安全</td><td>Argon2id 哈希（兼容旧 SHA256）</td></tr>
+    <tr><td>令牌管理</td><td>随机会话令牌、SHA256 哈希存储、撤销控制</td></tr>
+    <tr><td>凭证加密</td><td>Fernet 对称加密</td></tr>
+    <tr><td>内容去重</td><td>SHA256 哈希</td></tr>
+    <tr><td>限流</td><td>分钟级聊天限流 + 日级资源生成限流</td></tr>
+    <tr><td>幂等性</td><td>IdempotencyKey 幂等键管理</td></tr>
+    <tr><td>内容安全</td><td>safety 服务模块</td></tr>
+    <tr><td>引用验证</td><td>cite_verifier 引用真实性验证</td></tr>
+    <tr><td>检索守卫</td><td>retrieval_guard 防止伪造引用</td></tr>
+    <tr><td>生产密钥强制</td><td>生产环境拒绝使用示例密钥或过短密钥</td></tr>
+    <tr><td>敏感信息保护</td><td>错误信息不泄露密钥、隐私数据</td></tr>
+  </table>
+</div>
+
+<h3 id="feat-structured" class="section-anchor">6.12 结构化输出纵深防御</h3>
+<div class="card card-purple">
+  <p><span class="badge badge-purple">优势特点</span> AI 结构化输出不依赖提示词，采用五层防御链路。</p>
+  <pre><code>提示词约束 → API 格式约束（response_format/JSON Schema/Function Calling）
+  → 后端 Pydantic 校验 → 输出修复/重试 → 标准化降级</code></pre>
+  <ul>
+    <li>校验通过前不得写数据库、展示为可评分题单、触发工具副作用或进入审核通过状态</li>
+    <li>工具调用由模型提出工具名和参数，后端完成白名单、权限、参数 schema、幂等键、超时、限流和异常处理后再执行</li>
+    <li>所有结构化输出失败、修复重试和降级结果写入 trace 或调用日志</li>
+  </ul>
+</div>
+
+<h3 id="feat-lifecycle" class="section-anchor">6.13 资源全生命周期管理</h3>
+<div class="card card-accent">
+  <p><span class="badge badge-blue">优势特点</span> 资源从生成到沉淀到复用的完整闭环。</p>
+  <pre><code>AI 生成讲义/题目/案例/补救卡/阅读包
+  ↓
+ArtifactCanvas 预览、编辑、保存
+  ↓
+资源大厅 /resource-hall 沉淀复用
+  ↓
+资源审核 /admin/resource-review 治理
+  ↓
+审核动作同步更新资源大厅可见性</code></pre>
+  <p>资源管理服务覆盖 40 个文件，包括：版本管理（version_service 266 行）、审核服务（review_service 398 行）、大厅推荐（hall_recommendation_service 310 行）、图像生成（image_generation 646 行，多 Provider 支持）、测验合同（quiz_contract 670 行）、思维导图合同（mindmap_contract 119 行）、图表包服务（diagram_pack_service 613 行）</p>
+</div>
+
+<h3 id="feat-recommend" class="section-anchor">6.14 个性化推荐</h3>
+<div class="card card-green">
+  <p><span class="badge badge-green">优势特点</span> 基于多层画像和真实学习数据的个性化推荐。</p>
+  <ul>
+    <li>资源大厅展示推荐证据（不黑箱推荐）</li>
+    <li>基于课程画像、掌握度、学习目标的动态规划</li>
+    <li>学习路径基于先修关系的路径规划</li>
+    <li>推荐服务模块独立</li>
+  </ul>
+</div>
+
+<!-- ==================== 七、知识库与课程体系 ==================== -->
+<h2 id="knowledge" class="section-anchor">七、知识库与课程体系</h2>
+
+<h3>7.1 知识库语料覆盖</h3>
+<p>知识库覆盖 <strong>7 大课程领域</strong>，导入 1165 份本地文档、24167 个可检索切片：</p>
+<table>
+  <tr><th style="width:140px;">领域</th><th>代表性开源项目</th></tr>
+  <tr><td>cs-foundations</td><td>free-programming-books（39.4万星）、OSSU Computer Science（20.8万星）、CS 自学指南（7.5万星）、TeachYourselfCS、missing-semester-cn</td></tr>
+  <tr><td>algorithms</td><td>LeetCode-Solutions、Python-programming-exercises、coding-interview-university</td></tr>
+  <tr><td>ai-ml</td><td>AI-For-Beginners、ML-For-Beginners、Data-Science-For-Beginners、DeepLearning_LHY21_Notes、homemade-machine-learning</td></tr>
+  <tr><td>data-system</td><td>awesome-architecture、system-design-primer</td></tr>
+  <tr><td>llm-agents</td><td>Generative-AI-For-Beginners、Prompt-Engineering-Guide、agents-course</td></tr>
+  <tr><td>web-engineering</td><td>Web 工程相关项目</td></tr>
+  <tr><td>supplement</td><td>补充学习资料</td></tr>
+</table>
+
+<h3>7.2 课程建设台</h3>
+<p>管理端 <code>/admin/course-builder</code> 提供完整的课程建设能力：课程大纲管理、章节结构编排、知识点定义（含难度、依赖关系）、知识元素管理、课程图谱可视化。</p>
+
+<h3>7.3 课程体系规划</h3>
+<p><code>/curriculum</code> 页面展示计算机与人工智能分阶段课程地图，将 GitHub 开源学习资料目录与智课模块建立映射关系，形成学习闭环。</p>
+
+<!-- ==================== 八、部署与运维 ==================== -->
+<h2 id="deploy" class="section-anchor">八、部署与运维</h2>
+
+<h3>8.1 Docker Compose 编排</h3>
+<table>
+  <tr><th style="width:120px;">服务</th><th style="width:200px;">镜像</th><th style="width:60px;">端口</th><th>依赖</th></tr>
+  <tr><td>postgres</td><td>pgvector/pgvector:pg16</td><td>5432</td><td>—</td></tr>
+  <tr><td>valkey</td><td>valkey/valkey:7.2</td><td>6379</td><td>—</td></tr>
+  <tr><td>backend</td><td>python:3.12-slim</td><td>8001</td><td>postgres(healthy), valkey(started), sandbox(healthy)</td></tr>
+  <tr><td>sandbox</td><td>node:20-alpine</td><td>8003</td><td>—</td></tr>
+  <tr><td>frontend</td><td>node:22-alpine</td><td>5173</td><td>backend</td></tr>
+</table>
+<p>一键启动：<code>docker compose up -d</code></p>
+
+<h3>8.2 开发工具链</h3>
+<table>
+  <tr><th style="width:160px;">命令</th><th>用途</th></tr>
+  <tr><td><code>make install</code></td><td>安装前后端依赖</td></tr>
+  <tr><td><code>make dev</code></td><td>同时启动前后端开发服务</td></tr>
+  <tr><td><code>make docker</code></td><td>Docker Compose 一键构建启动</td></tr>
+  <tr><td><code>make test</code></td><td>运行后端 pytest 测试</td></tr>
+  <tr><td><code>make lint</code></td><td>后端静态检查</td></tr>
+  <tr><td><code>make migrate</code></td><td>执行数据库迁移</td></tr>
+  <tr><td><code>make seed</code></td><td>初始化种子数据</td></tr>
+</table>
+
+<h3>8.3 镜像源配置</h3>
+<ul>
+  <li>npm/pnpm: <code>https://registry.npmmirror.com</code>（淘宝）</li>
+  <li>PyPI: <code>https://pypi.tuna.tsinghua.edu.cn/simple</code>（清华）</li>
+</ul>
+
+<h3>8.4 云原生运维舱</h3>
+<p><code>/admin/operations-monitoring</code> 提供全方位运维监控：成本监控、Token 消耗统计、RAG 命中率、延迟监控、资源生成统计、告警监控。</p>
+
+<!-- ==================== 九、技术优势总结 ==================== -->
+<h2 id="advantages" class="section-anchor">九、技术优势总结</h2>
+
+<h3>9.1 架构优势</h3>
+<div class="card card-accent">
+  <ol>
+    <li><strong>前后端分离 + 微服务</strong> — 前端 React、后端 FastAPI、沙箱独立微服务、推理服务独立部署，职责清晰</li>
+    <li><strong>分层架构</strong> — API 路由 → 服务层 → 数据模型 → 基础设施，高内聚低耦合</li>
+    <li><strong>21 个服务模块</strong> — 每个模块职责明确，暴露小而明确的接口</li>
+    <li><strong>类型契约驱动</strong> — Pydantic v2（后端）+ TypeScript（前端）+ Zod 等价类型系统校验</li>
+    <li><strong>可插拔设计</strong> — 意图路由可插拔、RAG 后端可切换、模型供应商可替换</li>
+  </ol>
+</div>
+
+<h3>9.2 AI 工程优势</h3>
+<div class="card card-purple">
+  <ol>
+    <li><strong>混合意图路由</strong> — 规则+语义+LLM Judge 多级路由，可评测可审计可灰度</li>
+    <li><strong>AI 能力解耦</strong> — ChatProvider 与 CloudRagProvider 分离，边界清晰</li>
+    <li><strong>结构化输出纵深防御</strong> — 五层防御链路，不依赖提示词保证格式</li>
+    <li><strong>多智能体协作</strong> — LangGraph 编排资源生成全流程</li>
+    <li><strong>多源 RAG</strong> — 本地 PGVector + 云端 ChatDoc 双方案</li>
+    <li><strong>QLoRA 微调</strong> — 自有推理服务，基于 Qwen2.5-7B 的 4-bit 量化 + LoRA 适配器</li>
+    <li><strong>模型网关</strong> — 12+ 供应商统一管理，预算/健康/审计/降级全链路</li>
+    <li><strong>引用验证</strong> — cite_verifier + retrieval_guard 防止 AI 幻觉伪造引用</li>
+  </ol>
+</div>
+
+<h3>9.3 数据与安全优势</h3>
+<div class="card card-orange">
+  <ol>
+    <li><strong>多层动态画像</strong> — 全局/课程/会话/跨课程四层画像，证据可追踪</li>
+    <li><strong>Argon2id 密码安全</strong> — 现代密码哈希标准</li>
+    <li><strong>Fernet 对称加密</strong> — 凭证安全存储</li>
+    <li><strong>Redis 限流</strong> — 分钟级 + 日级双层限流，支持降级</li>
+    <li><strong>幂等性管理</strong> — IdempotencyKey 防止重复操作</li>
+    <li><strong>生产密钥强制</strong> — 拒绝示例密钥和过短密钥启动</li>
+    <li><strong>WASM 沙箱</strong> — 代码执行环境隔离</li>
+  </ol>
+</div>
+
+<h3>9.4 用户体验优势</h3>
+<div class="card card-green">
+  <ol>
+    <li><strong>证据可见</strong> — 画像、推荐、资源生成和审核结论都展示来源、置信度和可纠偏入口</li>
+    <li><strong>ArtifactCanvas</strong> — 资源预览、编辑、保存、多格式导出一体化</li>
+    <li><strong>流式对话</strong> — WebSocket 实时流式输出</li>
+    <li><strong>资源全生命周期</strong> — 生成→预览→编辑→审核→沉淀→复用完整闭环</li>
+    <li><strong>伴随式交互</strong> — CodexPetCompanion 桌宠 + AI 对话舱</li>
+    <li><strong>引导流程</strong> — ProfileOnboardingWizard 画像初始化向导</li>
+    <li><strong>多格式导出</strong> — Markdown、DOCX、PPTX、PDF、SVG、PNG</li>
+    <li><strong>Mock/Live 双模</strong> — 无后端也可演示，切换灵活</li>
+  </ol>
+</div>
+
+<h3>9.5 工程化优势</h3>
+<div class="card card-accent">
+  <ol>
+    <li><strong>56 个数据库迁移</strong> — 完整的 schema 演进记录</li>
+    <li><strong>13 个后端测试</strong> — 覆盖知识库、资源生成、助教门户等</li>
+    <li><strong>前端单元测试 + E2E 测试</strong> — Vitest + Playwright</li>
+    <li><strong>代码检查</strong> — ruff（后端）+ ESLint（前端）</li>
+    <li><strong>设计令牌体系</strong> — CSS 变量驱动，禁止硬编码</li>
+    <li><strong>布局规范</strong> — Page Header / Card Header 严格分离，统一设计语言</li>
+    <li><strong>24 篇设计文档</strong> — 完整的产品/架构/功能文档体系</li>
+    <li><strong>中文注释规范</strong> — 所有说明性注释使用简体中文</li>
+    <li><strong>国内镜像源</strong> — npm 淘宝 + PyPI 清华，安装速度快</li>
+  </ol>
+</div>
+
+<!-- ==================== 十、核心学习闭环 ==================== -->
+<h2 id="loop" class="section-anchor">十、核心学习闭环</h2>
+<p>整个系统形成一条完整的学习闭环：</p>
+<pre><code>课程建设台建设课程结构
+  ↓
+网关中心分别配置 ChatProvider 和 CloudRagProvider
+  ↓
+知识大本营建设课程资料知识库
+  ↓
+用户进入 /dashboard 普通对话、通用问答或课程资料问答
+  ↓
+学习路径 /learning-path 组织课程内学习顺序
+  ↓
+学习日历 /calendar 排进可保存日期视图
+  ↓
+AI 生成讲义、题目、案例、补救卡、阅读包
+  ↓
+ArtifactCanvas 预览、编辑、保存
+  ↓
+资源大厅 /resource-hall 沉淀复用
+  ↓
+资源审核 /admin/resource-review 治理
+  ↓
+练习评估 /assessment 独立答题、评分、错题归因
+  ↓
+学情画像 /learning-profile 更新个性化依据
+  ↓
+云原生运维舱 /admin/operations-monitoring 监控质量</code></pre>
+
+<!-- ==================== 十一、端口速查表 ==================== -->
+<h2 id="port-cheatsheet" class="section-anchor">十一、端口速查表</h2>
+<table>
+  <tr><th style="width:140px;">服务</th><th style="width:60px;">端口</th><th>地址</th><th>说明</th></tr>
+  <tr><td>前端 Vite</td><td>5173</td><td><code>http://localhost:5173</code></td><td>React + TypeScript 开发服务器</td></tr>
+  <tr><td>后端 FastAPI</td><td>8001</td><td><code>http://localhost:8001</code></td><td>Python 3.12 API 服务</td></tr>
+  <tr><td>API 文档</td><td>8001</td><td><code>http://localhost:8001/docs</code></td><td>Swagger UI</td></tr>
+  <tr><td>健康检查</td><td>8001</td><td><code>http://localhost:8001/health</code></td><td>服务健康状态</td></tr>
+  <tr><td>代码沙箱</td><td>8003</td><td><code>http://127.0.0.1:8003/health</code></td><td>Node + Pyodide</td></tr>
+  <tr><td>QLoRA 推理</td><td>8002</td><td><code>http://localhost:8002/v1/chat/completions</code></td><td>OpenAI 兼容 API（可选）</td></tr>
+  <tr><td>PostgreSQL</td><td>5432</td><td><code>localhost:5432</code></td><td>pgvector 扩展</td></tr>
+  <tr><td>Valkey (Redis)</td><td>6379</td><td><code>localhost:6379</code></td><td>Redis 兼容缓存</td></tr>
+</table>
+
+<div class="footer">
+  <p>智课 AI 个性化学习工作台 — 全面项目报告</p>
+  <p>涵盖三端口（5173 前端 / 8001 后端 / 8003 沙箱）· 三大用户门户（学生端 / 助教端 / 管理端）· 21 后端服务模块 · 18 前端组件模块 · 29 ORM 数据模型 · 56 数据库迁移 · 1024 知识库语料 · 完整智能学习闭环</p>
+</div>
+
+</div>
+</body>
+</html>

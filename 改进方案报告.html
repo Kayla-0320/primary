@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智课 AI 工作台 — 比赛冲刺改进方案报告</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --primary-dark: #1e40af;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* 顶部封面 */
+    .cover {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #7c3aed 100%);
+      color: #fff;
+      padding: 80px 40px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 70%, rgba(255,255,255,.06) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 30%, rgba(255,255,255,.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cover h1 { font-size: 2.4rem; font-weight: 700; letter-spacing: .02em; position: relative; }
+    .cover .subtitle { font-size: 1.1rem; opacity: .85; margin-top: 12px; position: relative; }
+    .cover .meta { margin-top: 28px; font-size: .88rem; opacity: .65; position: relative; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* 目录 */
+    .toc {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin: -36px auto 40px;
+      position: relative;
+      z-index: 2;
+      box-shadow: var(--shadow-md);
+    }
+    .toc h2 { font-size: 1.2rem; color: var(--gray-900); margin-bottom: 16px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; display: inline-block; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin: 6px 0; }
+    .toc a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* 章节 */
+    .section {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    .section h2 {
+      font-size: 1.45rem;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section h2 .badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .badge-p0 { background: var(--danger-light); color: var(--danger); }
+    .badge-p1 { background: var(--warning-light); color: #b45309; }
+    .badge-p2 { background: var(--success-light); color: var(--success); }
+
+    .section h3 {
+      font-size: 1.12rem;
+      color: var(--primary-dark);
+      margin: 28px 0 12px;
+      padding-left: 14px;
+      border-left: 3px solid var(--primary);
+    }
+    .section h4 {
+      font-size: 1rem;
+      color: var(--gray-700);
+      margin: 20px 0 8px;
+      font-weight: 600;
+    }
+    .section p { margin: 10px 0; color: var(--gray-700); }
+    .section ul, .section ol { padding-left: 22px; margin: 8px 0; }
+    .section li { margin: 5px 0; color: var(--gray-700); }
+
+    /* 评分表 */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: .92rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    th {
+      background: var(--gray-50);
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    tr:hover td { background: var(--gray-50); }
+    .score-up { color: var(--success); font-weight: 700; }
+    .score-current { color: var(--warning); font-weight: 600; }
+    .score-gap { color: var(--danger); font-weight: 600; }
+
+    /* 高亮卡片 */
+    .callout {
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin: 16px 0;
+      font-size: .93rem;
+    }
+    .callout-info { background: var(--primary-light); border-left: 4px solid var(--primary); }
+    .callout-warn { background: var(--warning-light); border-left: 4px solid var(--warning); }
+    .callout-danger { background: var(--danger-light); border-left: 4px solid var(--danger); }
+    .callout-success { background: var(--success-light); border-left: 4px solid var(--success); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* 步骤卡片 */
+    .step-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .step-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 20px 24px;
+      position: relative;
+      transition: box-shadow .2s;
+    }
+    .step-card:hover { box-shadow: var(--shadow-md); }
+    .step-card .step-num {
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      background: var(--primary);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+    .step-card h5 {
+      font-size: .97rem;
+      color: var(--gray-900);
+      margin: 6px 0 6px;
+    }
+    .step-card p { font-size: .88rem; color: var(--gray-500); margin: 0; }
+    .step-card ul { font-size: .88rem; color: var(--gray-500); margin: 4px 0 0 16px; padding: 0; }
+    .step-card li { margin: 2px 0; }
+
+    /* 时间线 */
+    .timeline { position: relative; padding-left: 32px; margin: 20px 0; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-200);
+    }
+    .timeline-item { position: relative; margin-bottom: 24px; }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -27px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+    .timeline-item .week-label {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .timeline-item h5 { font-size: .95rem; color: var(--gray-900); margin: 4px 0; }
+    .timeline-item p { font-size: .88rem; color: var(--gray-500); margin: 0; }
+
+    /* 对比条 */
+    .compare-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0;
+      font-size: .9rem;
+    }
+    .compare-bar .label { min-width: 120px; font-weight: 500; color: var(--gray-700); }
+    .compare-bar .bar-track { flex: 1; height: 18px; background: var(--gray-100); border-radius: 9px; overflow: hidden; position: relative; }
+    .compare-bar .bar-fill { height: 100%; border-radius: 9px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: .72rem; font-weight: 700; color: #fff; transition: width .6s ease; }
+    .bar-before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-after { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+    /* 底部 */
+    .footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+      font-size: .85rem;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .cover { padding: 50px 30px 40px; }
+      .section { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+      .toc { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 封面 ==================== -->
+<div class="cover">
+  <h1>智课 AI 工作台 · 比赛冲刺改进方案报告</h1>
+  <div class="subtitle">面向"学科垂类大模型与创新应用开发"比赛的系统性提升计划</div>
+  <div class="meta">基于项目现状评估与专家诊断 &nbsp;|&nbsp; 目标：9 月 15 日前完成全部改进 &nbsp;|&nbsp; 预估提分：73.5 → 87.5</div>
+</div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="container">
+<div class="toc">
+  <h2>目 录</h2>
+  <ol>
+    <li><a href="#summary">总体结论与核心差距</a></li>
+    <li><a href="#scoring">七维评分现状与目标</a></li>
+    <li><a href="#rag">RAG 检索评测体系建设</a></li>
+    <li><a href="#lora">LoRA 微调模型集成与证明</a></li>
+    <li><a href="#user">真实用户验证与规模化数据采集</a></li>
+    <li><a href="#demo">公网 Demo 部署与交互视频</a></li>
+    <li><a href="#cases">三个典型测试案例</a></li>
+    <li><a href="#assist">助研场景与多模态能力补强</a></li>
+    <li><a href="#ui">登录页与全站 UI 美化</a></li>
+    <li><a href="#compliance">AI 伦理合规与内容标识</a></li>
+    <li><a href="#commercial">商业化路径与推广方案</a></li>
+    <li><a href="#timeline">四周冲刺路线图</a></li>
+    <li><a href="#workflow">推荐工作流与工具链</a></li>
+  </ol>
+</div>
+
+<!-- ==================== 第1章 ==================== -->
+<div class="section" id="summary">
+  <h2>一、总体结论与核心差距</h2>
+
+  <div class="callout callout-info">
+    <strong>一句话判断</strong>
+    现阶段具备参赛资格，产品完成度与工程化水平已超过多数"原型级"作品；但还不足以稳拿高分。补齐微调集成与效果验证后，具备冲击一等奖以上的潜力。
+  </div>
+
+  <h3>1.1 已达标的核心能力</h3>
+  <ul>
+    <li><strong>完整产品闭环</strong> — 学生端、助教端、管理员端三端齐全，学习路径 → 画像 → RAG → 资源生成 → 作业测验 → 班级管理 → 审核监控全链路打通。</li>
+    <li><strong>本地知识库数据真实</strong> — 1165 份文档、24167 个向量切片、7 门课程、418 个知识点，非空壳、非 Mock。</li>
+    <li><strong>RAG 可离线运行</strong> — 本地 PGVector + BM25 混合检索，引用面板可追溯，云端 ChatDoc 作为可选扩展。</li>
+    <li><strong>个性化学习闭环</strong> — 画像驱动路径、资源推荐和补救，练习评估与错题归因联动。</li>
+    <li><strong>多智能体资源生成</strong> — 意图识别 → 画像 → 检索 → 生成 → 校验 → 保存完整链路。</li>
+    <li><strong>工程化与可复现</strong> — 后端 119 项测试、前端 261 项测试，源码/文档/语料/权重已上传 GitHub。</li>
+  </ul>
+
+  <h3>1.2 核心差距（按优先级）</h3>
+  <table>
+    <thead>
+      <tr><th>优先级</th><th>差距项</th><th>影响维度</th><th>当前状态</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="badge badge-p0">P0</span></td><td>缺少至少 2 名真实目标用户反馈</td><td>用户认可度</td><td class="score-gap">未达标</td></tr>
+      <tr><td><span class="badge badge-p0">P0</span></td><td>缺少 3 个典型问题测试案例与标准答案对比</td><td>内容质量度</td><td class="score-gap">未达标</td></tr>
+      <tr><td><span class="badge badge-p0">P0</span></td><td>LoRA 微调模型未接入主链路</td><td>技术先进性</td><td class="score-gap">明显短板</td></tr>
+      <tr><td><span class="badge badge-p0">P0</span></td><td>缺少 RAG 评测集与指标</td><td>内容质量度</td><td class="score-gap">未达标</td></tr>
+      <tr><td><span class="badge badge-p0">P0</span></td><td>缺少公网 Demo 地址与 3 分钟交互视频</td><td>提交材料完整性</td><td class="score-gap">未达标</td></tr>
+      <tr><td><span class="badge badge-p1">P1</span></td><td>助研场景较弱</td><td>比赛覆盖面</td><td class="score-current">部分覆盖</td></tr>
+      <tr><td><span class="badge badge-p1">P1</span></td><td>多模态输入较弱</td><td>技术实现度</td><td class="score-current">部分覆盖</td></tr>
+      <tr><td><span class="badge badge-p1">P1</span></td><td>缺少 AI 生成内容标识和伦理合规声明</td><td>材料要求</td><td class="score-gap">未满足</td></tr>
+      <tr><td><span class="badge badge-p1">P1</span></td><td>缺少 50 人规模化验证数据</td><td>用户认可度加分</td><td class="score-gap">失去最高 10 分</td></tr>
+      <tr><td><span class="badge badge-p2">P2</span></td><td>商业模式与推广路径未明确</td><td>商业化潜力</td><td class="score-current">待完善</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== 第2章 ==================== -->
+<div class="section" id="scoring">
+  <h2>二、七维评分现状与目标</h2>
+
+  <p>以下评分基于比赛 7 项标准的 100 分制评估，当前估分 73.5 分，目标提升至 87.5 分。</p>
+
+  <h3>2.1 评分对比</h3>
+  <table>
+    <thead>
+      <tr><th>评分维度</th><th>满分</th><th>当前估分</th><th>改进后估分</th><th>提分幅度</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>作品完成度</td><td>10</td><td class="score-current">8.0</td><td class="score-up">9.0</td><td>+1.0</td></tr>
+      <tr><td>创意实用度</td><td>20</td><td class="score-current">16.0</td><td class="score-up">17.5</td><td>+1.5</td></tr>
+      <tr><td>技术实现度</td><td>20</td><td class="score-current">16.0</td><td class="score-up">18.0</td><td>+2.0</td></tr>
+      <tr><td>技术先进性</td><td>10</td><td class="score-current">8.0</td><td class="score-up">9.0</td><td>+1.0</td></tr>
+      <tr><td>内容质量度</td><td>20</td><td class="score-current">14.0</td><td class="score-up">17.5</td><td>+3.5</td></tr>
+      <tr><td>商业化潜力</td><td>10</td><td class="score-current">6.5</td><td class="score-up">8.0</td><td>+1.5</td></tr>
+      <tr><td>用户认可度</td><td>10</td><td class="score-current">5.0</td><td class="score-up">8.5</td><td>+3.5</td></tr>
+      <tr style="font-weight:700;background:var(--gray-50)"><td>合计</td><td>100</td><td class="score-current">73.5</td><td class="score-up">87.5</td><td>+14.0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 提分可视化</h3>
+  <div style="padding:8px 0">
+    <div class="compare-bar"><span class="label">作品完成度</span><div class="bar-track"><div class="bar-fill bar-before" style="width:80%">8.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:90%">9.0</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">创意实用度</span><div class="bar-track"><div class="bar-fill bar-before" style="width:80%">16.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:87.5%">17.5</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">技术实现度</span><div class="bar-track"><div class="bar-fill bar-before" style="width:80%">16.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:90%">18.0</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">技术先进性</span><div class="bar-track"><div class="bar-fill bar-before" style="width:80%">8.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:90%">9.0</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">内容质量度</span><div class="bar-track"><div class="bar-fill bar-before" style="width:70%">14.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:87.5%">17.5</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">商业化潜力</span><div class="bar-track"><div class="bar-fill bar-before" style="width:65%">6.5</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:80%">8.0</div></div></div>
+    <div style="height:8px"></div>
+    <div class="compare-bar"><span class="label">用户认可度</span><div class="bar-track"><div class="bar-fill bar-before" style="width:50%">5.0</div></div></div>
+    <div class="compare-bar"><span class="label"></span><div class="bar-track"><div class="bar-fill bar-after" style="width:85%">8.5</div></div></div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>关键提醒</strong>
+    当前 73.5 分是基于代码、文档和本地运行状态的可验证评估。若提交材料缺少效果验证、典型测试案例、线上 Demo 地址和用户反馈，评委实际给分可能更低。补齐材料后方可进入 80 分以上区间。
+  </div>
+</div>
+
+<!-- ==================== 第3章 ==================== -->
+<div class="section" id="rag">
+  <h2>三、RAG 检索评测体系建设 <span class="badge badge-p0">P0</span></h2>
+
+  <h3>3.1 现有优势</h3>
+  <ul>
+    <li>本地化程度高：不依赖讯飞云端也可运行，成本低、可控性强。</li>
+    <li>数据规模真实：1165 份文档、24167 个切片，不是空壳演示。</li>
+    <li>混合检索：BM25 与向量检索加权融合，比纯向量检索更稳。</li>
+    <li>知识关联完整：文档切片已关联 CourseConcept，学习路径节点可直接定位知识库内容。</li>
+    <li>引用可追溯：检索结果保留文档名、章节、切片内容和本地路径。</li>
+  </ul>
+
+  <h3>3.2 主要风险</h3>
+  <ul>
+    <li>没有评测集：无法证明"回答准确率、引用命中率、拒答率、幻觉率"。</li>
+    <li>没有与标准答案对比：比赛要求至少 3 个典型问题测试案例。</li>
+    <li>本地 BM25 实现依赖 jieba 与 rank_bm25，需要确认中文分词和检索效果。</li>
+    <li>切片之间可能重复、标题路径不一致，需要抽查。</li>
+  </ul>
+
+  <h3>3.3 详细实施步骤</h3>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 1</span>
+      <h5>构建 RAG 评测问题集（30 ~ 50 题）</h5>
+      <ul>
+        <li><strong>概念题（8 ~ 12 题）</strong>：如"解释梯度下降的原理""什么是时间复杂度 O(n log n)"，答案来自课程知识库中的定义段落。</li>
+        <li><strong>计算题（6 ~ 8 题）</strong>：如"对数组 [3,1,4,1,5] 执行快速排序，写出每一轮划分结果"，答案需要推导过程。</li>
+        <li><strong>代码题（6 ~ 8 题）</strong>：如"用 Python 实现二叉树层序遍历"，答案包含可运行代码和解释。</li>
+        <li><strong>场景题（6 ~ 8 题）</strong>：如"设计一个支持并发读写的缓存系统，说明数据结构和淘汰策略"，答案需要综合多个知识点。</li>
+        <li><strong>跨课程综合题（4 ~ 6 题）</strong>：如"对比动态规划和贪心算法在最短路径问题中的适用场景"，需要跨文档检索。</li>
+        <li>每题标注：所属课程、章节、关联知识点 ID、期望命中的文档切片范围。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 2</span>
+      <h5>为每题编写标准答案与评分标准</h5>
+      <ul>
+        <li>标准答案应包含关键知识点、核心公式/代码、引用来源文档名。</li>
+        <li>评分维度：事实正确性（0~3 分）、引用准确性（0~2 分）、完整性（0~2 分）、是否产生幻觉（0~1 分，有幻觉扣分）。</li>
+        <li>满分 8 分/题，总分换算为百分制。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 3</span>
+      <h5>开发自动化评测脚本</h5>
+      <ul>
+        <li>脚本位置：<code>backend/scripts/evaluate_rag.py</code></li>
+        <li>流程：读取评测集 → 调用 RAG 检索接口获取 Top5 切片 → 调用模型生成回答 → 记录引用来源 → 与标准答案对比评分。</li>
+        <li>输出 JSON 格式评测报告，包含每题的检索命中率、引用正确率、模型回答评分、延迟。</li>
+        <li>汇总四类核心指标：答案准确率、引用正确率、拒答率、平均延迟。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 4</span>
+      <h5>执行评测并输出报告</h5>
+      <ul>
+        <li>分别测试本地 RAG 模式和云端 ChatDoc 模式。</li>
+        <li>记录 BM25 与向量检索各自的命中贡献比例。</li>
+        <li>生成可视化报告：柱状图（各题得分）、饼图（引用命中/未命中）、折线图（延迟分布）。</li>
+        <li>报告保存为 <code>docs/rag-evaluation-report.md</code> 和 HTML 版本。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 5</span>
+      <h5>抽查切片质量</h5>
+      <ul>
+        <li>随机抽取 50 个切片，检查：标题路径是否一致、内容是否截断、是否存在重复切片。</li>
+        <li>检查代码块、表格、公式的标注是否正确。</li>
+        <li>修复发现的问题并记录修复日志。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <strong>预期产出</strong>
+    评测问题集（含标准答案）、自动化评测脚本、评测报告（含四类核心指标）、3 个典型问题的完整链路截图（提问 → 检索 → 引用 → 回答 → 溯源）。
+  </div>
+</div>
+
+<!-- ==================== 第4章 ==================== -->
+<div class="section" id="lora">
+  <h2>四、LoRA 微调模型集成与证明 <span class="badge badge-p0">P0</span></h2>
+
+  <h3>4.1 现状诊断</h3>
+  <ul>
+    <li>项目中存在 <code>deploy/inference/lora_weights_final/</code>，包含 LoRA 权重文件。</li>
+    <li>有 <code>qlora_train.py</code>、<code>inference_server.py</code>、<code>start_server.sh</code> 等代码。</li>
+    <li><strong>但</strong>：LoRA 权重没有与前端课程问答、学习路径、资源生成主链路集成。</li>
+    <li><strong>但</strong>：没有微调数据说明、训练日志、Loss 曲线、评测集与评测报告。</li>
+    <li><strong>但</strong>：没有"基座模型 + LoRA 权重"的完整复现验证文档。</li>
+  </ul>
+
+  <div class="callout callout-danger">
+    <strong>评委视角</strong>
+    比赛明确鼓励 LoRA、SFT 等模型微调。如果只调用通用大模型 + RAG，容易被评委认为没有完成"学科垂类模型研发"的关键环节。这是技术先进性的最大失分点。
+  </div>
+
+  <h3>4.2 详细实施步骤</h3>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 1</span>
+      <h5>明确微调目标与定位</h5>
+      <ul>
+        <li>微调目标：构建"CS 基础 + 算法 + AI 学习辅导"垂类对话模型。</li>
+        <li>能力范围：概念解释、代码调试、公式推导、错题讲解、学习路径建议。</li>
+        <li>基座模型选择：记录基座模型名称、参数量、许可证。</li>
+        <li>在产品文档中明确说明：本系统在通用模型基础上，通过 LoRA 微调注入学科教学能力。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 2</span>
+      <h5>整理训练数据集</h5>
+      <ul>
+        <li>数据量目标：至少 2000 ~ 5000 条问答/指令数据。</li>
+        <li>数据类型：概念解释（30%）、代码调试与示例（25%）、公式推导（15%）、错题讲解（15%）、学习建议（15%）。</li>
+        <li>数据来源：课程知识库 Markdown 语料转化、教师编写标准问答、已有对话日志脱敏。</li>
+        <li>数据格式：统一为 <code>{"instruction": ..., "input": ..., "output": ...}</code> JSONL 格式。</li>
+        <li>输出数据说明文档：<code>deploy/inference/training-data-manifest.md</code>。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 3</span>
+      <h5>补充训练报告</h5>
+      <ul>
+        <li>训练参数：LoRA rank（r）、alpha、dropout、目标模块。</li>
+        <li>训练配置：学习率、批大小、训练轮数、优化器、warmup 步数。</li>
+        <li>训练结果：最终 Loss、验证集 Loss、训练耗时、显存占用。</li>
+        <li>生成 Loss 曲线图（训练集 + 验证集）。</li>
+        <li>报告保存为 <code>deploy/inference/training-report.md</code>，含图表。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 4</span>
+      <h5>输出微调评测报告</h5>
+      <ul>
+        <li>设计 20 个典型教学问题作为评测集。</li>
+        <li>分别用基座模型（无 LoRA）和微调模型（加 LoRA）回答。</li>
+        <li>人工评分维度：学科准确性、教学清晰度、代码正确性、引用相关性。</li>
+        <li>输出对比表格和雷达图，证明微调模型在学科场景下显著优于基座。</li>
+        <li>报告保存为 <code>deploy/inference/evaluation-report.md</code>。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 5</span>
+      <h5>将推理服务接入后端</h5>
+      <ul>
+        <li>在 <code>.env</code> 中配置 <code>LORA_INFERENCE_HOST</code> 和 <code>LORA_INFERENCE_PORT</code>。</li>
+        <li>在 ModelGateway 中注册本地 LoRA 模型为一个 ChatProvider。</li>
+        <li>管理员可在"网关中心"页面启用/切换微调模型。</li>
+        <li>前端对话中可选择"学科专用模型"模式，路由到 LoRA 推理服务。</li>
+        <li>编写接口测试，确保微调模型可正常响应课程问答。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 6</span>
+      <h5>编写复现文档</h5>
+      <ul>
+        <li>文件：<code>deploy/inference/README.md</code>（更新现有）。</li>
+        <li>内容：环境要求（GPU 型号、显存、Python 版本）、依赖安装、权重下载、推理服务启动命令、微调训练命令、评测命令。</li>
+        <li>确保评委可在部署环境按文档复现完整流程。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 第5章 ==================== -->
+<div class="section" id="user">
+  <h2>五、真实用户验证与规模化数据采集 <span class="badge badge-p0">P0</span></h2>
+
+  <h3>5.1 最小可行验证（至少 2 名真实用户）</h3>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 1</span>
+      <h5>招募目标用户</h5>
+      <ul>
+        <li>招募至少 2 名计算机专业在校学生作为真实测试用户。</li>
+        <li>优先选择有不同学习水平的学生（如大一和大三各一名）。</li>
+        <li>如条件允许，再招募 1 名教师/助教角色用户。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 2</span>
+      <h5>设计使用任务清单</h5>
+      <ul>
+        <li>为学生设计 5 ~ 8 个真实学习任务：选课 → 知识库问答 → 学习路径查看 → 资源生成 → 练习评估。</li>
+        <li>为教师设计 3 ~ 5 个任务：创建班级 → 发布作业 → AI 批改 → 查看学情诊断。</li>
+        <li>每个任务记录完成时间、遇到的问题、满意度评分（1~5 分）。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 3</span>
+      <h5>收集反馈材料</h5>
+      <ul>
+        <li>用户操作过程截图（至少包含 3 个核心功能的使用画面）。</li>
+        <li>用户填写简短反馈表：功能满意度、改进建议、是否愿意继续使用。</li>
+        <li>用户同意书（可简单签署），证明反馈真实有效。</li>
+        <li>整理为 <code>docs/user-feedback-report.md</code>，含截图和汇总分析。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>5.2 规模化验证（目标 50 人，争取加分）</h3>
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 4</span>
+      <h5>扩大验证范围</h5>
+      <ul>
+        <li>通过班级群、课程群或社团发布体验邀请，目标收集 50 份有效反馈。</li>
+        <li>使用在线问卷（如腾讯问卷、问卷星）收集结构化数据。</li>
+        <li>统计指标：NPS 推荐值、功能使用频率、平均使用时长、整体满意度。</li>
+        <li>输出 <code>docs/scale-validation-report.md</code>，含统计图表和分析结论。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>注意</strong>
+    50 人规模化验证对应比赛"用户认可度"维度的最高 10 分加分。即使无法达到 50 人，至少完成 2 名真实用户的深度验证，否则该维度得分可能极低。
+  </div>
+</div>
+
+<!-- ==================== 第6章 ==================== -->
+<div class="section" id="demo">
+  <h2>六、公网 Demo 部署与交互视频 <span class="badge badge-p0">P0</span></h2>
+
+  <h3>6.1 公网 Demo 部署</h3>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 1</span>
+      <h5>选择部署方案</h5>
+      <ul>
+        <li><strong>方案 A（推荐）</strong>：云服务器（阿里云/腾讯云轻量应用服务器）+ Docker Compose 部署。优点：完全可控，支持 PostgreSQL + pgvector。</li>
+        <li><strong>方案 B</strong>：Railway / Render 等 PaaS 平台。优点：部署快速，支持 Docker；缺点：pgvector 需要额外配置。</li>
+        <li>确保 Demo 环境预置演示数据（种子课程、种子文档、演示账号）。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 2</span>
+      <h5>准备演示数据</h5>
+      <ul>
+        <li>运行种子脚本导入课程、文档、知识点、学习路径数据。</li>
+        <li>创建学生演示账号、教师演示账号、管理员演示账号。</li>
+        <li>预置若干对话历史、资源生成结果、学情画像数据。</li>
+        <li>确保评委登录后即可看到丰富的内容，而非空页面。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 3</span>
+      <h5>配置 API Key 与安全</h5>
+      <ul>
+        <li>为 Demo 环境配置有效的 AI 模型 API Key（设置用量上限防止滥用）。</li>
+        <li>启用速率限制，防止评委或访客频繁调用导致费用超支。</li>
+        <li>配置 HTTPS 和域名（可使用免费域名或子域名）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>6.2 录制 3 分钟交互视频</h3>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 4</span>
+      <h5>编写演示脚本</h5>
+      <ul>
+        <li><strong>0:00 ~ 0:30</strong>：登录 → 学生端工作台 → 课程选择 → 快速展示界面全貌。</li>
+        <li><strong>0:30 ~ 1:15</strong>：知识库问答 → 展示 RAG 引用面板 → 学习路径 → 资源生成。</li>
+        <li><strong>1:15 ~ 1:45</strong>：学情画像 → 练习评估 → 错题归因 → 补救资源推荐。</li>
+        <li><strong>1:45 ~ 2:20</strong>：切换到助教端 → 智能备课 → AI 批改 → 学情诊断。</li>
+        <li><strong>2:20 ~ 2:50</strong>：切换到管理端 → 知识库管理 → 模型网关 → 运维监控。</li>
+        <li><strong>2:50 ~ 3:00</strong>：总结画面，展示产品 Logo 和核心数据。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 5</span>
+      <h5>录制与后期</h5>
+      <ul>
+        <li>使用 OBS Studio 或系统自带录屏工具录制。</li>
+        <li>分辨率 1920×1080，帧率 30fps，码率 8~12 Mbps。</li>
+        <li>添加字幕标注关键操作步骤。</li>
+        <li>导出 MP4 格式，文件大小控制在 200MB 以内。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 第7章 ==================== -->
+<div class="section" id="cases">
+  <h2>七、三个典型测试案例 <span class="badge badge-p0">P0</span></h2>
+
+  <p>比赛要求至少提供 3 个典型问题的完整链路测试案例。以下为推荐选题与执行方案。</p>
+
+  <h3>案例一：概念理解题</h3>
+  <table>
+    <thead><tr><th style="width:140px">环节</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>问题</strong></td><td>"请用通俗语言解释 Dijkstra 算法的核心思想，并说明其时间复杂度。"</td></tr>
+      <tr><td><strong>检索</strong></td><td>RAG 检索命中《算法与数据结构》课程中"最短路径"章节的 3 个切片。</td></tr>
+      <tr><td><strong>引用</strong></td><td>引用面板展示：文档名、章节号、切片原文摘要。</td></tr>
+      <tr><td><strong>回答</strong></td><td>模型基于检索结果生成结构化回答，包含算法步骤、示意图、复杂度分析。</td></tr>
+      <tr><td><strong>溯源</strong></td><td>点击引用可跳转到原始文档对应位置。</td></tr>
+      <tr><td><strong>评分</strong></td><td>事实正确性 3/3、引用准确性 2/2、完整性 2/2、幻觉 0/1（无幻觉）→ 总分 7/8</td></tr>
+    </tbody>
+  </table>
+
+  <h3>案例二：代码实践题</h3>
+  <table>
+    <thead><tr><th style="width:140px">环节</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>问题</strong></td><td>"请用 Python 实现一个 LRU 缓存，支持 get 和 put 操作，要求时间复杂度 O(1)。"</td></tr>
+      <tr><td><strong>检索</strong></td><td>RAG 命中数据结构课程"哈希表 + 双向链表"相关切片。</td></tr>
+      <tr><td><strong>引用</strong></td><td>展示引用的代码示例和数据结构说明。</td></tr>
+      <tr><td><strong>回答</strong></td><td>生成完整 Python 代码、逐行注释、测试用例、复杂度分析。</td></tr>
+      <tr><td><strong>验证</strong></td><td>将生成的代码粘贴到代码沙箱执行，验证正确性。</td></tr>
+      <tr><td><strong>评分</strong></td><td>代码正确性 3/3、引用准确性 2/2、完整性 1/2（缺少边界处理）→ 总分 6/8</td></tr>
+    </tbody>
+  </table>
+
+  <h3>案例三：综合场景题</h3>
+  <table>
+    <thead><tr><th style="width:140px">环节</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>问题</strong></td><td>"我正在学习机器学习课程中的'反向传播'章节，但感觉理解困难。请根据我的学习画像，推荐学习路径并生成一份个性化的学习资源包。"</td></tr>
+      <tr><td><strong>检索</strong></td><td>结合学习画像（薄弱点：微积分链式法则）+ 知识库检索反向传播相关切片。</td></tr>
+      <tr><td><strong>路径</strong></td><td>展示学习路径中当前节点和前置节点的掌握情况。</td></tr>
+      <tr><td><strong>回答</strong></td><td>生成个性化学习建议 + 前置知识补救资源 + 反向传播讲义 + 练习题。</td></tr>
+      <tr><td><strong>资源</strong></td><td>ResourceTaskCard 展示生成进度，完成后可在 ArtifactCanvas 预览。</td></tr>
+      <tr><td><strong>评分</strong></td><td>个性化程度 3/3、引用准确性 2/2、资源质量 2/2、路径合理性 1/1 → 总分 8/8</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-success">
+    <strong>产出要求</strong>
+    每个案例需输出：完整链路截图（提问 → 检索 → 引用 → 回答 → 溯源）、评分表、与标准答案的对比分析。保存为 <code>docs/test-cases/</code> 目录下的独立文件。
+  </div>
+</div>
+
+<!-- ==================== 第8章 ==================== -->
+<div class="section" id="assist">
+  <h2>八、助研场景与多模态能力补强 <span class="badge badge-p1">P1</span></h2>
+
+  <h3>8.1 助研场景补强</h3>
+  <p>比赛要求覆盖"助研场景"，当前项目在课程建设和知识库管理方面已有基础，但科研数据分析和论文辅助能力较弱。建议补强方向：</p>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">方案 A</span>
+      <h5>论文阅读辅助</h5>
+      <ul>
+        <li>在资源大厅增加"论文分析"入口，支持上传 PDF 论文。</li>
+        <li>AI 自动提取论文摘要、核心方法、实验结果、创新点。</li>
+        <li>支持对论文内容进行问答，引用原文段落。</li>
+        <li>实现方式：利用现有 RAG 管线，将 PDF 解析后入库，复用课程问答接口。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">方案 B</span>
+      <h5>实验数据分析辅助</h5>
+      <ul>
+        <li>在代码沙箱中增加"数据分析"模式。</li>
+        <li>支持上传 CSV 数据文件，AI 自动生成数据探索代码（pandas/matplotlib）。</li>
+        <li>展示统计摘要、分布图、相关性分析结果。</li>
+        <li>实现方式：扩展现有沙箱服务，添加文件上传和 Python 数据分析库支持。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">方案 C</span>
+      <h5>科研知识库</h5>
+      <ul>
+        <li>在知识库中增加"科研方法"分类：论文写作、实验设计、统计方法、学术伦理。</li>
+        <li>导入相关 Markdown 语料（如论文写作指南、常用统计方法说明）。</li>
+        <li>学生可就科研方法问题进行 RAG 问答。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>8.2 多模态输入补强</h3>
+  <p>当前多模态更多是"资源类型多样"（输出端），"输入多模态"较弱。建议补强：</p>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">方向 1</span>
+      <h5>图片/公式输入</h5>
+      <ul>
+        <li>在对话输入框增加"上传图片"按钮。</li>
+        <li>支持上传数学公式照片，AI 识别并解释。</li>
+        <li>支持上传代码截图，AI 识别并转为可编辑代码。</li>
+        <li>利用现有 Vision 供应商能力（已在模型网关中配置）。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">方向 2</span>
+      <h5>表格/数据输入</h5>
+      <ul>
+        <li>支持粘贴 CSV/JSON 数据到对话中。</li>
+        <li>AI 自动解析数据结构并回答相关问题。</li>
+        <li>可生成数据可视化图表。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 第9章 ==================== -->
+<div class="section" id="ui">
+  <h2>九、登录页与全站 UI 美化 <span class="badge badge-p1">P1</span></h2>
+
+  <h3>9.1 登录页美化</h3>
+  <table>
+    <thead><tr><th>改进方向</th><th>具体措施</th><th>预期效果</th></tr></thead>
+    <tbody>
+      <tr><td>品牌首屏</td><td>登录页左侧/背景展示产品名称"智课工坊"大字标题，配合产品 Slogan</td><td>评委第一印象即知产品定位</td></tr>
+      <tr><td>真实产品画面</td><td>背景使用产品截图（学习路径、知识库检索、AI 对话），而非纯装饰视频</td><td>展示产品真实能力</td></tr>
+      <tr><td>角色引导</td><td>登录前提供"学生 / 教师 / 管理员"三种入口切换按钮</td><td>评委可快速进入对应角色</td></tr>
+      <tr><td>演示入口</td><td>提供"一键体验学生端/助教端/管理端"演示账号按钮</td><td>降低评委体验门槛</td></tr>
+      <tr><td>安全感知</td><td>增加"隐私保护、本地知识库、数据可控"徽章图标</td><td>体现合规优势</td></tr>
+      <tr><td>入场动效</td><td>登录成功过渡到工作台时增加轻量 fade-in 动画</td><td>提升产品质感</td></tr>
+      <tr><td>响应式</td><td>保证 1280px、1440px 和 1920px 下布局完整</td><td>适配不同屏幕</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.2 全站 UI 统一性提升</h3>
+  <table>
+    <thead><tr><th>改进方向</th><th>具体措施</th></tr></thead>
+    <tbody>
+      <tr><td>设计统一性</td><td>继续统一 Page Header、Card Header、按钮、表格、空状态、加载状态的样式</td></tr>
+      <tr><td>色彩体系</td><td>避免大面积单一蓝灰，加入低饱和度品牌色、状态色与强调色</td></tr>
+      <tr><td>视觉资产</td><td>首页、登录页、课程体系页使用真实截图和数据图表，不使用空洞渐变</td></tr>
+      <tr><td>组件一致性</td><td>统一弹窗、Toast、Confirm、表单校验、图标 Tooltip 的交互和样式</td></tr>
+      <tr><td>可访问性</td><td>增加键盘导航、焦点可见、aria-label、对比度检查</td></tr>
+      <tr><td>性能优化</td><td>对登录背景视频、3D 场景、大型 Markdown 使用懒加载</td></tr>
+      <tr><td>演示叙事</td><td>增加"比赛演示路径"引导：登录 → 选课 → 知识库 → 学习路径 → 资源生成 → 助教诊断</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== 第10章 ==================== -->
+<div class="section" id="compliance">
+  <h2>十、AI 伦理合规与内容标识 <span class="badge badge-p1">P1</span></h2>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">步骤 1</span>
+      <h5>AI 生成内容标识</h5>
+      <ul>
+        <li>所有 AI 生成的资源（讲义、题目、思维导图等）添加"AI 生成"水印或标签。</li>
+        <li>在 ArtifactCanvas 预览中明确标注"本内容由 AI 生成，仅供参考"。</li>
+        <li>资源大厅中 AI 生成资源显示生成时间和使用的模型信息。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 2</span>
+      <h5>伦理与安全合规声明</h5>
+      <ul>
+        <li>编写 <code>docs/ai-ethics-statement.md</code>，包含：AI 生成内容免责声明、数据隐私保护策略、模型局限性说明、用户数据安全措施。</li>
+        <li>在管理端"系统设置"中展示合规声明。</li>
+        <li>在比赛提交材料中包含合规声明文件。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">步骤 3</span>
+      <h5>内容安全机制</h5>
+      <ul>
+        <li>记录 AI 内容审核流程：生成 → 自动质检 → 助教审核 → 发布。</li>
+        <li>说明模型输出校验机制（Pydantic 校验、格式修复、降级策略）。</li>
+        <li>说明敏感信息过滤策略（API Key 不泄露、用户隐私数据保护）。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 第11章 ==================== -->
+<div class="section" id="commercial">
+  <h2>十一、商业化路径与推广方案 <span class="badge badge-p2">P2</span></h2>
+
+  <div class="step-grid">
+    <div class="step-card">
+      <span class="step-num">方向 1</span>
+      <h5>目标市场定位</h5>
+      <ul>
+        <li><strong>核心市场</strong>：高校计算机/人工智能课程教学场景。</li>
+        <li><strong>扩展市场</strong>：职业培训机构、在线教育平台、企业内训。</li>
+        <li><strong>差异化</strong>：本地化部署 + 隐私可控 + 知识库可定制 + 多角色闭环。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">方向 2</span>
+      <h5>商业模式设计</h5>
+      <ul>
+        <li><strong>基础版（免费）</strong>：单课程、本地 RAG、基础对话，面向个人教师。</li>
+        <li><strong>专业版（按年订阅）</strong>：多课程、云端 RAG、完整助教工具链，面向院系。</li>
+        <li><strong>企业版（定制部署）</strong>：私有化部署、定制知识库、API 集成，面向企业。</li>
+      </ul>
+    </div>
+
+    <div class="step-card">
+      <span class="step-num">方向 3</span>
+      <h5>推广路径</h5>
+      <ul>
+        <li>与高校计算机学院合作试点，获取真实使用数据。</li>
+        <li>在教育技术会议上展示产品 Demo。</li>
+        <li>开源基础版本，建立社区影响力。</li>
+        <li>编写产品白皮书和竞品对比分析。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>比赛材料建议</strong>
+    在 PPT 中用 1~2 页展示商业模式画布（目标客户、价值主张、收入来源、成本结构、关键资源），证明产品具备商业化落地潜力。
+  </div>
+</div>
+
+<!-- ==================== 第12章 ==================== -->
+<div class="section" id="timeline">
+  <h2>十二、四周冲刺路线图</h2>
+
+  <div class="callout callout-danger">
+    <strong>截止日期：9 月 15 日</strong>
+    以下任务按优先级排列，P0 任务必须在对应周内完成，P1 任务如时间不足可降级处理。
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <span class="week-label">第 1 周（8 月 22 日 ~ 8 月 28 日）</span>
+      <h5>基础设施与核心证据</h5>
+      <p>
+        <strong>①</strong> 完成公网 Demo 部署（云服务器 + Docker Compose + 演示数据）<br>
+        <strong>②</strong> 整理 3 个典型问题测试案例：概念题、代码题、场景题（含标准答案和完整链路截图）<br>
+        <strong>③</strong> 录制 3 分钟交互演示视频<br>
+        <strong>④</strong> 招募至少 2 名真实用户并开始使用任务
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="week-label">第 2 周（8 月 29 日 ~ 9 月 4 日）</span>
+      <h5>评测体系与微调集成</h5>
+      <p>
+        <strong>⑤</strong> 建立 RAG 评测问题集（30~50 题），开发自动化评测脚本，输出评测报告<br>
+        <strong>⑥</strong> 完成 LoRA 推理服务接入后端，注册为本地模型供应商<br>
+        <strong>⑦</strong> 输出微调训练报告（Loss 曲线）和评测报告（基座 vs 微调对比）<br>
+        <strong>⑧</strong> 收集 2 名真实用户反馈材料（截图 + 反馈表）
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="week-label">第 3 周（9 月 5 日 ~ 9 月 11 日）</span>
+      <h5>材料完善与场景补强</h5>
+      <p>
+        <strong>⑨</strong> 扩大用户验证范围，尽可能接近 50 人规模化验证<br>
+        <strong>⑩</strong> 补充 AI 生成内容标识、伦理与安全合规声明<br>
+        <strong>⑪</strong> 补强助研场景（论文阅读辅助或科研知识库，选其一即可）<br>
+        <strong>⑫</strong> 登录页与关键页面 UI 美化
+      </p>
+    </div>
+
+    <div class="timeline-item">
+      <span class="week-label">第 4 周（9 月 12 日 ~ 9 月 15 日）</span>
+      <h5>最终材料整合与提交</h5>
+      <p>
+        <strong>⑬</strong> 制作《04 — 作品方案》PPT（含产品介绍、技术架构、微调报告、评测数据、商业模式）<br>
+        <strong>⑭</strong> 制作《06 — 效果验证报告》（含 RAG 评测、微调评测、用户反馈、典型测试案例）<br>
+        <strong>⑮</strong> 整理《05 — 作品代码》GitHub 仓库，确保 README 完整、可复现<br>
+        <strong>⑯</strong> 整理《07 — 其他材料》（合规声明、用户反馈报告、演示视频）<br>
+        <strong>⑰</strong> 检查所有压缩包命名规范，最终提交
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 第13章 ==================== -->
+<div class="section" id="workflow">
+  <h2>十三、推荐工作流与工具链</h2>
+
+  <h3>13.1 比赛冲刺工具推荐</h3>
+  <table>
+    <thead><tr><th>任务</th><th>推荐工具</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>界面视觉评审</td><td>impeccable / web-design-guidelines</td><td>检查布局、层级、色彩、可用性</td></tr>
+      <tr><td>浏览器真实验证</td><td>Playwright</td><td>登录、学习路径、知识库检索、资源生成端到端截图</td></tr>
+      <tr><td>代码审查</td><td>code-review</td><td>检查后端 API、前端类型、权限和测试缺口</td></tr>
+      <tr><td>文档研究</td><td>research</td><td>整理比赛规则、讯飞平台能力、竞品材料</td></tr>
+      <tr><td>测试优先</td><td>tdd</td><td>为 RAG 评测、路径生成、作业批改补充单元测试</td></tr>
+      <tr><td>部署上线</td><td>cloudflare-deploy / vercel-deploy</td><td>快速生成可访问的线上 Demo 地址</td></tr>
+      <tr><td>图片素材</td><td>imagegen</td><td>生成演示封面、知识图谱配图</td></tr>
+      <tr><td>截图取证</td><td>screenshot</td><td>收集真实用户使用截图</td></tr>
+      <tr><td>提示词优化</td><td>大模型辅助</td><td>编写比赛方案、PPT 文案和效果报告</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13.2 推荐冲刺工作流</h3>
+  <div class="callout callout-info">
+    <strong>八步冲刺流程</strong>
+    <ol style="margin-top:8px">
+      <li>先用 Playwright 自动走通核心演示路径并录屏</li>
+      <li>用 impeccable 做一轮 UI 评审并统一页面风格</li>
+      <li>用 code-review 检查权限、RAG、数据安全和错误处理</li>
+      <li>用 tdd 为 RAG 评测集、微调评测脚本补充测试</li>
+      <li>用部署 Skill 生成公网 Demo 地址</li>
+      <li>用 research 整理 3 个典型测试案例与标准答案</li>
+      <li>用 screenshot 收集至少 2 名真实用户的使用反馈与截图</li>
+      <li>最后生成比赛方案 PPT、效果验证报告和合规声明</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ==================== 结尾 ==================== -->
+<div class="section" style="text-align:center;background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 50%,#7c3aed 100%);color:#fff;border:none">
+  <h2 style="color:#fff;border-bottom-color:rgba(255,255,255,.2);justify-content:center">最终结论</h2>
+  <p style="font-size:1.1rem;color:rgba(255,255,255,.9);max-width:700px;margin:20px auto">
+    当前项目产品完成度高、技术实现扎实、知识库数据真实，已超过多数"原型级"参赛作品。<br>
+    当前估分约 <strong style="font-size:1.3rem;color:#fbbf24">73.5</strong> 分，处于"可以入围初审、冲击中上奖项"的区间。<br>
+    最需要补的不是功能，而是<strong>证据</strong>：真实用户、评测数据、微调证明、测试案例、线上 Demo。<br>
+    如果按本路线图完成，总评分可提升至 <strong style="font-size:1.3rem;color:#4ade80">85 ~ 88</strong> 分，<br>
+    具备竞争<strong>一等奖</strong>乃至更高奖项的潜力。
+  </p>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  智课 AI 工作台 · 比赛冲刺改进方案报告 &nbsp;|&nbsp; 基于项目现状评估与专家诊断
+</div>
+
+</body>
+</html>

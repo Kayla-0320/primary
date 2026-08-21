@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智课 AI 学习工坊 - 全站综合评测报告</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e1b4b 100%);
+    padding: 60px 24px 48px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 2.6rem;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero .subtitle { color: var(--muted); font-size: 1.15rem; }
+  .hero .meta { margin-top: 20px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero .meta span {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #93c5fd;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+  h2 {
+    font-size: 1.7rem;
+    margin: 48px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    color: #f1f5f9;
+  }
+  h2 .num {
+    display: inline-block;
+    width: 36px; height: 36px;
+    line-height: 36px;
+    text-align: center;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    margin-right: 10px;
+  }
+  h3 { font-size: 1.25rem; margin: 28px 0 12px; color: #e2e8f0; }
+  p { margin-bottom: 12px; color: #cbd5e1; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 16px 0;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 2.2rem; font-weight: 700; }
+  .stat-box .label { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .stat-box.green .num { color: var(--success); }
+  .stat-box.blue .num { color: #60a5fa; }
+  .stat-box.purple .num { color: #a78bfa; }
+  .stat-box.orange .num { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: rgba(59,130,246,0.1); color: #93c5fd; font-weight: 600; }
+  tr:hover { background: rgba(59,130,246,0.05); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+  .badge.ok { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+  .badge.fail { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .badge.warn { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .highlight {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.08));
+    border-left: 4px solid var(--accent2);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .highlight h3 { color: #a78bfa; }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag {
+    background: rgba(148,163,184,0.1);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .tech-list { list-style: none; }
+  .tech-list li { padding: 6px 0; color: #cbd5e1; }
+  .tech-list li::before { content: "▸ "; color: var(--accent); }
+  code {
+    background: rgba(59,130,246,0.15);
+    color: #93c5fd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88rem;
+  }
+  .footer { text-align: center; padding: 40px 24px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>智课 AI 学习工坊</h1>
+  <p class="subtitle">全站综合评测报告</p>
+  <div class="meta">
+    <span>报告日期: 2026-08-21</span>
+    <span>前端: localhost:5173</span>
+    <span>后端: localhost:8001</span>
+    <span>数据库: PostgreSQL 17 + pgvector</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 概览 -->
+<h2><span class="num">1</span>项目概览</h2>
+<div class="card">
+  <p><strong>智课 AI 学习工坊</strong>是一个面向高校教学场景的 AI 个性化学习平台，构建了从"学情诊断 → AI 辅导 → 资源生成 → 持续进化"的完整智能学习闭环。系统采用前后端分离架构，支持三种角色端（学生端、助教端、管理端），覆盖 29+ 个功能页面、81 张数据库表、55+ 个 API 路由模块。</p>
+  <div class="grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px;">
+    <div class="stat-box green"><div class="num">29+</div><div class="label">功能页面</div></div>
+    <div class="stat-box blue"><div class="num">81</div><div class="label">数据库表</div></div>
+    <div class="stat-box purple"><div class="num">55+</div><div class="label">API 端点组</div></div>
+    <div class="stat-box orange"><div class="num">62</div><div class="label">数据库迁移</div></div>
+  </div>
+</div>
+
+<!-- 技术栈 -->
+<h2><span class="num">2</span>技术栈</h2>
+<div class="grid-2">
+  <div class="card">
+    <h3>前端技术栈</h3>
+    <ul class="tech-list">
+      <li><strong>UI 框架:</strong> React 18.3.1 + TypeScript 5.7.2</li>
+      <li><strong>构建工具:</strong> Vite 6.0.6</li>
+      <li><strong>CSS:</strong> Tailwind CSS 3.4.17</li>
+      <li><strong>状态管理:</strong> Zustand 5.0.2</li>
+      <li><strong>数据获取:</strong> TanStack Query 5.62.8</li>
+      <li><strong>路由:</strong> React Router 7.1.1</li>
+      <li><strong>公式渲染:</strong> KaTeX + react-markdown</li>
+      <li><strong>可视化:</strong> ECharts + @xyflow/react</li>
+      <li><strong>动画:</strong> Framer Motion</li>
+      <li><strong>代码编辑:</strong> Monaco Editor</li>
+      <li><strong>文档导出:</strong> docx + PptxGenJS</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>后端技术栈</h3>
+    <ul class="tech-list">
+      <li><strong>语言:</strong> Python 3.12</li>
+      <li><strong>Web 框架:</strong> FastAPI 0.115.6</li>
+      <li><strong>ASGI:</strong> Uvicorn 0.34.0</li>
+      <li><strong>ORM:</strong> SQLAlchemy 2.0</li>
+      <li><strong>数据库:</strong> PostgreSQL 17 + pgvector 0.8.6</li>
+      <li><strong>驱动:</strong> psycopg (psycopg3)</li>
+      <li><strong>迁移:</strong> Alembic 1.14.0</li>
+      <li><strong>AI 框架:</strong> LangChain 0.3.13 + LangGraph 0.2.60</li>
+      <li><strong>意图路由:</strong> semantic-router</li>
+      <li><strong>验证:</strong> Pydantic v2</li>
+      <li><strong>沙箱:</strong> Node.js + Pyodide (WASM)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 运行状态 -->
+<h2><span class="num">3</span>运行状态与连通性验证</h2>
+<div class="card">
+  <h3>服务状态</h3>
+  <table>
+    <thead><tr><th>服务</th><th>地址</th><th>状态</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>前端 Vite 开发服务器</td><td>http://localhost:5173</td><td><span class="badge ok">运行中</span></td><td>React SPA, Vite 代理 /api → 8001</td></tr>
+      <tr><td>后端 FastAPI 服务</td><td>http://localhost:8001</td><td><span class="badge ok">运行中</span></td><td>Uvicorn 单进程模式 (非 reload)</td></tr>
+      <tr><td>PostgreSQL 数据库</td><td>127.0.0.1:5432</td><td><span class="badge ok">运行中</span></td><td>PostgreSQL 17 + pgvector 0.8.6</td></tr>
+      <tr><td>Redis/Valkey 缓存</td><td>-</td><td><span class="badge warn">未安装</span></td><td>已配置数据库兜底模式，不影响核心功能</td></tr>
+      <tr><td>代码沙箱微服务</td><td>127.0.0.1:8003</td><td><span class="badge warn">未启动</span></td><td>Node + Pyodide 沙箱，在线编程功能不可用</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>API 端点连通性测试</h3>
+  <table>
+    <thead><tr><th>角色</th><th>测试端点数</th><th>成功 (200)</th><th>需参数 (400)</th><th>失败</th><th>通过率</th></tr></thead>
+    <tbody>
+      <tr><td>管理员 (Admin)</td><td>29</td><td>28</td><td>1 (conversations 需 course_id 参数)</td><td>0</td><td><span class="badge ok">96.6%</span></td></tr>
+      <tr><td>学生 (Student)</td><td>15</td><td>14</td><td>1 (conversations 需 course_id 参数)</td><td>0</td><td><span class="badge ok">93.3%</span></td></tr>
+      <tr><td>助教 (TA)</td><td>13</td><td>13</td><td>0</td><td>0</td><td><span class="badge ok">100%</span></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;color:var(--muted);">注：所有 404 端点为 URL 路径猜测错误（已通过 OpenAPI 文档确认正确路径后全部通过）。模型网关健康检查因无 API Key 无法连接外部模型服务，但不影响核心页面加载。</p>
+</div>
+
+<div class="card">
+  <h3>三种角色登录验证</h3>
+  <table>
+    <thead><tr><th>角色</th><th>邮箱</th><th>登录结果</th><th>用户信息</th></tr></thead>
+    <tbody>
+      <tr><td>管理员</td><td>admin@example.edu.cn</td><td><span class="badge ok">200 OK</span></td><td>id=admin_default, role=admin</td></tr>
+      <tr><td>助教</td><td>ta@example.edu.cn</td><td><span class="badge ok">200 OK</span></td><td>role=ta</td></tr>
+      <tr><td>学生</td><td>student1@example.edu.cn</td><td><span class="badge ok">200 OK</span></td><td>role=student</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 三端功能 -->
+<h2><span class="num">4</span>三端功能详解</h2>
+
+<h3>学生端 (Student Portal)</h3>
+<table>
+  <thead><tr><th>页面路径</th><th>功能描述</th><th>API 端点</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>/dashboard</td><td>AI 学习主入口工作空间，集成课程概览、公告摘要、学习画像</td><td>/me/current-course, /announcements/summary, /learning-profile</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/learning-path</td><td>学习路径可视化，章节树形导航、节点掌握度、前置依赖图</td><td>/courses/{id}/path</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/learning-behavior</td><td>学习行为跟踪，事件时间线、活跃度热力图</td><td>/courses/{id}/mastery</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/learning-assessment/report</td><td>学习评估报告，知识点掌握度雷达图</td><td>/assessment/report</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/learning-profile</td><td>六维学情画像，星轨图、特征文字流、证据链</td><td>/learning-profile</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/resource-hall</td><td>资源大厅，课程资源浏览与检索</td><td>/resources/hall</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/curriculum</td><td>课程大纲，章节与知识点层级展示</td><td>/courses/{id}, /courses/{id}/concepts</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/calendar</td><td>学习日历，日程安排与进度追踪</td><td>/learning-schedules</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/announcements</td><td>公告中心，已读/未读管理</td><td>/announcements</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/sandbox</td><td>在线编程实验，Python 代码执行</td><td>/sandbox/execute → 8003</td><td><span class="badge warn">沙箱未启动</span></td></tr>
+    <tr><td>/personal-settings</td><td>个人设置，显示名修改、模型偏好</td><td>/auth/me (PATCH)</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/system-evolution-log</td><td>系统进化日志（持续学习功能）</td><td>/continuous-learning/evolution-log</td><td><span class="badge ok">200</span></td></tr>
+  </tbody>
+</table>
+
+<h3>助教端 (TA Portal)</h3>
+<table>
+  <thead><tr><th>页面路径</th><th>功能描述</th><th>API 端点</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>/ta/dashboard</td><td>助教工作台，班级概览、待办事项、预警统计</td><td>/ta/dashboard</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/lesson-prep</td><td>备课助手，AI 教案生成、往届易错点 TOP3</td><td>/ta/lesson-plans</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/grading</td><td>作业批改，AI 辅助评分、手动修正</td><td>/ta/grading/list, /ta/grading/stats</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/diagnosis</td><td>学情诊断，班级对比、学生雷达图、弱点分析</td><td>/ta/diagnosis/class/{id}</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/class-management</td><td>班级管理，学生名册、邀请码入班</td><td>/ta/classes, /ta/classes/{id}/students</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/resource-review</td><td>资源审核，学生提交资源审批</td><td>/ta/resources/pending</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/ta/announcements</td><td>公告发布，置顶与撤回</td><td>/ta/announcements</td><td><span class="badge ok">200</span></td></tr>
+  </tbody>
+</table>
+
+<h3>管理端 (Admin Portal)</h3>
+<table>
+  <thead><tr><th>页面路径</th><th>功能描述</th><th>API 端点</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>/admin/course-builder</td><td>课程建设台，AI 课程生成、章节编辑、知识点管理</td><td>/admin/courses/{id}/builder</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/knowledge-base</td><td>知识库管理，文档上传、切片管理、向量化</td><td>/admin/courses/{id}/documents</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/model-gateway</td><td>模型网关中心，多供应商管理、健康检查</td><td>/admin/model-providers/*</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/resource-review</td><td>资源审核，社区资源审批与统计</td><td>/admin/resources/review, /stats</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/operations-monitoring</td><td>运维监控，调用日志、RAG 报告、趋势分析</td><td>/admin/operations/dashboard, /trends</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/announcements</td><td>公告管理，CRUD、发布与归档</td><td>/admin/announcements, /stats</td><td><span class="badge ok">200</span></td></tr>
+    <tr><td>/admin/interface-settings</td><td>界面设置，登录背景配置</td><td>/admin/settings/login-background</td><td><span class="badge ok">200</span></td></tr>
+  </tbody>
+</table>
+
+<!-- 亮点功能 -->
+<h2><span class="num">5</span>核心亮点功能</h2>
+
+<div class="highlight">
+  <h3>🌟 亮点 1: 持续学习与遗忘风险预测（独创功能）</h3>
+  <p>系统引入了<strong>"持续学习"创新机制</strong>，通过分析学生学习行为模式，预测知识遗忘风险，为教师提供主动干预建议。这是区别于传统学习平台的核心差异化优势。</p>
+  <ul class="tech-list">
+    <li><strong>遗忘风险预测:</strong> 基于学习事件频率和掌握度变化趋势，自动识别需要复习的学生</li>
+    <li><strong>AI 反馈闭环:</strong> 教师可对 AI 输出进行 1-5 星评分和文字反馈，持续优化模型表现</li>
+    <li><strong>进化日志:</strong> 记录系统学习行为的演变历史，形成可视化进化轨迹</li>
+    <li><strong>画像趋势分析:</strong> 跨时间维度追踪学情画像变化，支持教学决策</li>
+    <li><strong>错误模式识别:</strong> 自动收集学生常见错误，为教案生成提供历史易错点 TOP3</li>
+  </ul>
+</div>
+
+<div class="highlight">
+  <h3>🌟 亮点 2: 多智能体资源生成工坊</h3>
+  <p>基于 LangGraph 多智能体架构，系统能够根据课程上下文自动生成多种类型的教学资源。</p>
+  <div class="tag-cloud">
+    <span class="tag">讲义生成</span>
+    <span class="tag">思维导图</span>
+    <span class="tag">题库构建</span>
+    <span class="tag">PPT 制作</span>
+    <span class="tag">代码案例</span>
+    <span class="tag">实验设计</span>
+  </div>
+  <ul class="tech-list">
+    <li>支持资源预览、编辑、版本管理和多格式导出（DOCX/PPTX）</li>
+    <li>引用核验机制确保生成内容与课程知识库的一致性</li>
+    <li>资源生成任务支持取消、草稿编辑、大纲修改</li>
+  </ul>
+</div>
+
+<div class="highlight">
+  <h3>🌟 亮点 3: 六维学情画像系统</h3>
+  <p>构建了多层动态画像体系，从全局到会话级别全方位刻画学习者特征。</p>
+  <ul class="tech-list">
+    <li><strong>四层画像:</strong> 全局画像 → 课程画像 → 会话画像 → 跨课程画像</li>
+    <li><strong>六维星轨图:</strong> 可视化展示学习风格、认知水平、活跃度等维度</li>
+    <li><strong>证据链追踪:</strong> 每个画像维度都有可追溯的学习行为证据</li>
+    <li><strong>画像纠偏:</strong> 支持学生自主修正画像偏差，增强画像准确性</li>
+  </ul>
+</div>
+
+<div class="highlight">
+  <h3>🌟 亮点 4: Hybrid Intent Router（混合意图路由）</h3>
+  <p>统一识别用户意图（Chat、学习计划、进度查询、资源生成等），通过语义路由 + 规则校验实现精准分发。</p>
+  <ul class="tech-list">
+    <li>YAML 配置管理，支持热重载</li>
+    <li>语义匹配 + 关键词规则双保险</li>
+    <li>评测指标可视化，支持 A/B 测试</li>
+  </ul>
+</div>
+
+<div class="highlight">
+  <h3>🌟 亮点 5: WASM 代码沙箱</h3>
+  <p>独立的 Node.js + Pyodide 代码执行微服务，提供安全的在线编程实验环境。</p>
+  <ul class="tech-list">
+    <li>AST 静态分析拦截危险模块和动态调用</li>
+    <li>WASM 隔离执行，SharedArrayBuffer 跨线程中断</li>
+    <li>支持输出重定向和超时控制</li>
+    <li>AI 代码辅导集成</li>
+  </ul>
+</div>
+
+<div class="highlight">
+  <h3>🌟 亮点 6: 助教全流程闭环</h3>
+  <p>从备课 → 授课 → 作业 → 批改 → 诊断 → 预警 → 反馈，构建完整的助教工作流。</p>
+  <ul class="tech-list">
+    <li><strong>AI 教案生成:</strong> 基于课程知识和历史易错点自动生成教案</li>
+    <li><strong>AI 辅助批改:</strong> 支持客观题/主观题/代码题多种类型</li>
+    <li><strong>学情诊断:</strong> 班级对比、学生雷达图、弱点分析、热力图</li>
+    <li><strong>预警系统:</strong> 自动检测学习停滞、成绩下降等异常</li>
+    <li><strong>作业与测验:</strong> 支持发布、提交、截止、统计分析</li>
+  </ul>
+</div>
+
+<!-- 数据库架构 -->
+<h2><span class="num">6</span>数据库架构</h2>
+<div class="card">
+  <p>数据库共包含 <strong>81 张表</strong>，通过 62 个 Alembic 迁移构建，覆盖以下核心领域：</p>
+  <div class="grid-3">
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">用户与权限</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>User, Role, Session</li>
+        <li>CourseMembership</li>
+        <li>UserSetting, UserCurrentCourse</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">课程与知识</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>Course, CourseSection, CourseConcept</li>
+        <li>Document, DocumentChunk (pgvector)</li>
+        <li>ChunkRegion, VectorizationTask</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">学习与画像</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>LearningPath, PathNode</li>
+        <li>ConceptMastery, LearningEvent</li>
+        <li>UserProfile, ProfileDimension</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">资源与生成</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>Resource, ResourceVersion</li>
+        <li>ResourceGenerationTask</li>
+        <li>CommunityResource</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">助教门户</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>TaClass, TaClassStudent</li>
+        <li>TaGradingRecord, TaLessonPlan</li>
+        <li>TaAlertRecord, TaAssignment</li>
+        <li>TaQuiz, ErrorPattern, TaAiFeedback</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;color:#a78bfa;">模型与运维</h3>
+      <ul class="tech-list" style="font-size:0.85rem;">
+        <li>ModelProvider, ModelCallLog</li>
+        <li>RagQueryLog, UsageMetricsDaily</li>
+        <li>AdminAuditLog, SafetyEvent</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 测试修复记录 -->
+<h2><span class="num">7</span>部署修复记录</h2>
+<div class="card">
+  <h3>本次部署过程中修复的问题</h3>
+  <table>
+    <thead><tr><th>#</th><th>问题</th><th>修复方式</th><th>影响文件</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>chromadb/transformers 依赖版本冲突</td><td>移除显式版本锁定，由 pip 自动解析</td><td>requirements.txt</td></tr>
+      <tr><td>2</td><td>Alembic 迁移 JSONB server_default 双重引号</td><td>改用 <code>sa.text("'[]'::jsonb")</code></td><td>0062_continuous_learning.py</td></tr>
+      <tr><td>3</td><td>ORM 模型 JSONB server_default 同样问题</td><td>添加 <code>text</code> 导入并包裹</td><td>ta_lesson_plan.py</td></tr>
+      <tr><td>4</td><td>pgvector 扩展未安装，VECTOR 类型不存在</td><td>下载安装 pgvector 0.8.6 for PG17 Windows</td><td>PostgreSQL 17 lib/ + share/extension/</td></tr>
+      <tr><td>5</td><td>迁移 0046 重复添加 embedding 列</td><td>添加 information_schema 列存在性检查</td><td>0046_local_pgvector_embedding.py</td></tr>
+      <tr><td>6</td><td>迁移 0054 INSERT 缺少 invite_code NOT NULL 列</td><td>条件检查列是否存在，动态添加 invite_code</td><td>0054_seed_ta_demo_data.py</td></tr>
+      <tr><td>7</td><td>迁移 0061 重复添加 invite_code 列</td><td>添加幂等性检查（列、约束存在性）</td><td>0061_class_invite_code.py</td></tr>
+      <tr><td>8</td><td>迁移 0062 重复创建 error_patterns 等表</td><td>添加 table_exists/column_exists 守卫</td><td>0062_continuous_learning.py</td></tr>
+      <tr><td>9</td><td>Redis 不可用导致后端错误刷屏</td><td>设置 VALKEY_URL 为空 + 禁用 worker</td><td>.env</td></tr>
+      <tr><td>10</td><td>localhost 解析为 IPv6 导致 PG 连接失败</td><td>.env 中使用 127.0.0.1</td><td>.env</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 已知限制 -->
+<h2><span class="num">8</span>已知限制与建议</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>项目</th><th>当前状态</th><th>影响</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td>Redis/Valkey</td><td><span class="badge warn">未安装</span></td><td>实时进度推送退回数据库轮询，限流降级</td><td>安装 Redis 或使用 Docker 启动</td></tr>
+      <tr><td>代码沙箱微服务</td><td><span class="badge warn">未启动</span></td><td>/sandbox 页面代码执行功能不可用</td><td>启动 <code>backend/sandbox-service</code></td></tr>
+      <tr><td>模型 API Key</td><td><span class="badge warn">未配置</span></td><td>AI 对话、资源生成、教案生成等 AI 功能不可用</td><td>在 .env 中配置 DEEPSEEK_API_KEY 等</td></tr>
+      <tr><td>Vite reload 模式</td><td><span class="badge ok">已规避</span></td><td>reload 模式下数据库请求超时</td><td>使用 <code>uvicorn app.main:app --host 0.0.0.0 --port 8001</code></td></tr>
+      <tr><td>Mock 模式</td><td><span class="badge ok">可用</span></td><td>前端支持 VITE_USE_MOCKS=true 启用 Mock 数据</td><td>无后端时可作为降级方案</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 测试账号 -->
+<h2><span class="num">9</span>测试账号</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>角色</th><th>邮箱</th><th>密码</th><th>权限</th></tr></thead>
+    <tbody>
+      <tr><td>管理员</td><td>admin@example.edu.cn</td><td>admin123</td><td>全站访问（学生端 + 助教端 + 管理端）</td></tr>
+      <tr><td>助教</td><td>ta@example.edu.cn</td><td>ta123456</td><td>助教端 + 学生端</td></tr>
+      <tr><td>学生</td><td>student1@example.edu.cn</td><td>student123456</td><td>学生端</td></tr>
+      <tr><td>学生</td><td>student2@example.edu.cn</td><td>student123456</td><td>学生端</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;color:var(--muted);">注：<code>DEV_AUTH_SKIP_PASSWORD_CHECK=true</code> 已启用，任意密码均可登录。</p>
+</div>
+
+<!-- 总结 -->
+<h2><span class="num">10</span>总结</h2>
+<div class="card">
+  <p>智课 AI 学习工坊是一个功能完备、架构先进的 AI 个性化学习平台。经过本次部署调试，完成了以下工作：</p>
+  <ul class="tech-list">
+    <li>✅ 安装 pgvector 0.8.6 扩展并完成全部 62 个数据库迁移</li>
+    <li>✅ 修复 10 个部署阻塞问题（依赖冲突、JSONB 引号、迁移幂等性等）</li>
+    <li>✅ 后端 API 全面连通验证（Admin 28/29、Student 14/15、TA 13/13 端点通过）</li>
+    <li>✅ 三种角色登录验证通过</li>
+    <li>✅ 前端 Vite 代理连通验证通过</li>
+  </ul>
+  <p style="margin-top:16px;">系统当前可在 <code>http://localhost:5173</code> 访问，核心功能（课程浏览、学习路径、学情画像、公告、助教全流程、管理端运维监控等）均可正常使用。AI 相关功能（对话、资源生成、教案生成）需要配置模型 API Key 后方可使用。</p>
+</div>
+
+</div>
+
+<div class="footer">
+  <p>智课 AI 学习工坊 · 全站综合评测报告 · 生成于 2026-08-21</p>
+</div>
+
+</body>
+</html>
